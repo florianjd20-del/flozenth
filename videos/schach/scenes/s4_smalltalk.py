@@ -2,10 +2,11 @@
 import math, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import _kopf  # noqa: F401
+from _kopf import dauer
 from rot_style import *  # noqa: F401,F403
 from figuren import draw_piece
 
-DURATION = 3.5
+DURATION = dauer("s4_smalltalk", 3.5)
 CX = 340
 
 

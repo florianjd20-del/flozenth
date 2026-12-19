@@ -2,10 +2,11 @@
 import math, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import _kopf  # noqa: F401
+from _kopf import dauer
 from rot_style import *  # noqa: F401,F403
 from figuren import brett, draw_piece
 
-DURATION = 4.0
+DURATION = dauer("s2_baecker", 4.0)
 CX = 340
 FELD = 130
 BX, BY = CX - 2 * FELD, 600   # Brett auf der Theke (4 Felder breit)

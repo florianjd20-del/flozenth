@@ -2,10 +2,11 @@
 import math, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import _kopf  # noqa: F401
+from _kopf import dauer
 from rot_style import *  # noqa: F401,F403
 from figuren import brett, draw_piece
 
-DURATION = 3.5
+DURATION = dauer("s1_stadt", 3.5)
 CX, BODEN = 340, 880
 # (art, x, höhe, verzögerung)
 HAEUSER = [("turm", 95, 290, 0.00), ("laeufer", 205, 360, 0.06), ("koenig", 330, 430, 0.12),

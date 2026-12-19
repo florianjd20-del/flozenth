@@ -2,10 +2,11 @@
 import math, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import _kopf  # noqa: F401
+from _kopf import dauer
 from rot_style import *  # noqa: F401,F403
 from figuren import brett, draw_piece
 
-DURATION = 3.5
+DURATION = dauer("s3_ampel", 3.5)
 CX = 340
 FELD = 90
 X0, Y0 = 70, 640   # Brett 6x4 Felder
