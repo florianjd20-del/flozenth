@@ -69,7 +69,7 @@ function render(){
     '<footer><span class="legal">'+esc(state.shop.legal)+'</span><a class="lnk" href="admin.html" style="display:inline-block">Verwaltung</a></footer></div>'+
     '<div id="ov"></div>';
   renderOverlay();
-  if(reduced) heroDraw(1,0,heroProducts()[0]);
+  if(reduced){ if(!cur) cur=pickObj(); heroDraw(1,0,cur); }
 }
 function renderOverlay(){
   var ov=document.getElementById('ov'); if(!ov) return;
@@ -159,29 +159,31 @@ app.addEventListener('pointermove',function(ev){
   var reduced=false;
   try{reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;}catch(e){}
   var CX=240, BASE=372, PRINT_MS=7000, CYCLE_MS=9800;
-  var NS=[300,190,270,240];
   var tmp=document.createElement('canvas');
   var cols={bed:'#1C222A',line:'#272E38'}, colTick=0;
-  var imgs={};
   function readCols(){
     try{var cs=getComputedStyle(document.documentElement);
       cols.bed=cs.getPropertyValue('--surface2').trim()||cols.bed;
       cols.line=cs.getPropertyValue('--line').trim()||cols.line;}catch(e){}
   }
-  function prof(p){var h=0,s=String(p.id);for(var i=0;i<s.length;i++)h=(h*17+s.charCodeAt(i))%97;return h%4;}
-  function rad(t,pf){
-    if(pf===0) return 62+30*Math.sin(t*6.2+0.4)+16*t;
-    if(pf===1) return 58+8*t+4*Math.sin(t*20);
-    if(pf===2) return 12+78*(1-t);
-    return 44+30*Math.cos(t*6.2832);
+  /* Zufällige Druckobjekte: Form (Radius je Höhe), Schichtzahl und Name */
+  var SHAPES=[
+    {n:'Wellenvase',N:300,r:function(t){return 62+30*Math.sin(t*6.2+0.4)+16*t;}},
+    {n:'Stiftebecher',N:190,r:function(t){return 58+8*t+4*Math.sin(t*20);}},
+    {n:'Tannenbaum',N:270,r:function(t){return 8+86*(1-t)*(0.62+0.38*(1-((t*4)%1)));}},
+    {n:'Sanduhr',N:240,r:function(t){return 44+30*Math.cos(t*6.2832);}},
+    {n:'Kugel',N:220,r:function(t){return 8+82*Math.sqrt(Math.max(0,1-Math.pow(2*t-1,2)));}},
+    {n:'Schale',N:120,r:function(t){return 34+62*Math.sqrt(t);}},
+    {n:'Lampenschirm',N:260,r:function(t){return 36+52*t+5*Math.sin(t*44);}},
+    {n:'Kerzenhalter',N:210,r:function(t){return 30+18*Math.cos(t*12.5)+10*(1-t);}},
+    {n:'Schachturm',N:250,r:function(t){return t>0.86?62:(t<0.12?78-60*t:52-12*t);}}
+  ];
+  var cur=null, curIdx=-1, lastShape=-1;
+  function pickObj(){
+    var i; do{ i=Math.floor(Math.random()*SHAPES.length); }while(i===lastShape&&SHAPES.length>1);
+    lastShape=i;
+    return {sh:SHAPES[i],hue:Math.floor(Math.random()*360)};
   }
-  function getImg(p){
-    if(!p.img) return null;
-    var c=imgs[p.id];
-    if(!c||c.src!==p.img){c=imgs[p.id]={src:p.img,im:new Image()};c.im.src=p.img;}
-    return (c.im.complete&&c.im.naturalWidth)?c.im:null;
-  }
-  function heroProducts(){var f=state.products.filter(function(p){return p.featured;});if(f.length)return f;return state.products.length?state.products:[{id:'demo',name:'Vase',price:0,img:''}];}
   function nozzle(ctx,nx,ny,done,glow){
     if(!done&&glow){
       var gl=ctx.createRadialGradient(nx,ny,0,nx,ny,18);
@@ -200,27 +202,14 @@ app.addEventListener('pointermove',function(ev){
     var ctx=cv.getContext('2d'); ctx.setTransform(dpr,0,0,dpr,0,0); ctx.clearRect(0,0,480,420);
     ctx.fillStyle=cols.bed; ctx.strokeStyle=cols.line; ctx.lineWidth=1.5;
     ctx.beginPath(); ctx.ellipse(CX,BASE+8,176,48,0,0,6.2832); ctx.fill(); ctx.stroke();
-    var done=p>=1, k, total, im=getImg(prod);
-    if(im){
-      var FW=280, FH=280, FX=CX-FW/2, FY=BASE-FH-6;
-      var rh=Math.max(2,Math.floor(p*FH)); k=rh; total=FH;
-      ctx.save(); ctx.setLineDash([6,6]); ctx.strokeStyle=cols.line; ctx.lineWidth=1.5; ctx.strokeRect(FX,FY,FW,FH); ctx.restore();
-      ctx.save(); ctx.beginPath(); ctx.rect(FX,FY+FH-rh,FW,rh); ctx.clip();
-      var s=Math.max(FW/im.naturalWidth,FH/im.naturalHeight), dw=im.naturalWidth*s, dh=im.naturalHeight*s;
-      ctx.drawImage(im,CX-dw/2,FY+FH/2-dh/2,dw,dh);
-      ctx.fillStyle='rgba(0,0,0,.22)';
-      for(var y=FY+FH-rh;y<FY+FH;y+=4) ctx.fillRect(FX,y,FW,1);
-      ctx.restore();
-      var ly=FY+FH-rh, nx=FX+FW*(0.5+0.5*Math.sin(ts/260));
-      if(!done){ctx.fillStyle='rgba(255,255,255,.75)'; ctx.fillRect(FX,ly-1,FW,2);}
-      nozzle(ctx,nx,ly-(done?46:0),done,true);
-    } else {
-      var pf=prof(prod), N=NS[pf], hb=hue(String(prod.id));
+    var done=p>=1, k, total;
+    {
+      var sh=prod.sh, N=sh.N, hb=prod.hue;
       k=Math.max(1,Math.min(N,Math.floor(p*N))); total=N;
       ctx.fillStyle='rgba(0,0,0,.35)'; ctx.beginPath(); ctx.ellipse(CX,BASE+8,96,26,0,0,6.2832); ctx.fill();
       var t2=tmp.getContext('2d'); t2.setTransform(dpr,0,0,dpr,0,0); t2.clearRect(0,0,480,420);
       for(var i=0;i<k;i++){
-        var t=i/N, r=rad(t,pf);
+        var t=i/N, r=sh.r(t);
         t2.fillStyle='hsl('+(hb+t*40)+',72%,'+(i%3===0?40:50)+'%)';
         t2.beginPath(); t2.ellipse(CX,BASE-i,r,r*0.26,0,0,6.2832); t2.fill();
       }
@@ -231,7 +220,7 @@ app.addEventListener('pointermove',function(ev){
       t2.fillStyle=g; t2.fillRect(0,0,480,420);
       t2.globalCompositeOperation='source-over';
       ctx.drawImage(tmp,0,0,480,420);
-      var ty=BASE-k, tr=rad(k/N,pf), a=ts/240;
+      var ty=BASE-k, tr=sh.r(k/N), a=ts/240;
       var nx2=CX+tr*Math.cos(a), ny=ty+tr*0.26*Math.sin(a)-(done?46:0);
       if(!done){
         ctx.strokeStyle='rgba(255,255,255,.6)'; ctx.lineWidth=1.5;
@@ -242,15 +231,15 @@ app.addEventListener('pointermove',function(ev){
     var lb=document.getElementById('hero-layer'), br=document.getElementById('hero-bar'), fl=document.getElementById('hero-fil');
     if(lb) lb.textContent='Schicht '+k+' / '+total;
     if(br) br.style.width=(k/total*100)+'%';
-    if(fl) fl.textContent=prod.name+(prod.price>0?' · '+eur(prod.price):'');
+    if(fl) fl.textContent=sh.n;
   }
   var t0=null;
   function loop(ts){
     if(t0===null) t0=ts-0.9*PRINT_MS;
-    var list=heroProducts();
-    var idx=Math.floor((ts-t0)/CYCLE_MS)%list.length;
+    var idx=Math.floor((ts-t0)/CYCLE_MS);
+    if(idx!==curIdx||!cur){curIdx=idx;cur=pickObj();}
     var e=(ts-t0)%CYCLE_MS;
-    heroDraw(Math.min(1,e/PRINT_MS),ts,list[idx]);
+    heroDraw(Math.min(1,e/PRINT_MS),ts,cur);
     requestAnimationFrame(loop);
   }
 
