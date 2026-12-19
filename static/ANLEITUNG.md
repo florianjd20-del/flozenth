@@ -1,53 +1,27 @@
-# FLOZENTH mit Firebase: Einrichtung
+# FLOZENTH auf Netlify: so funktioniert es
 
-Solange `firebase-config.js` noch DEIN_... enthält, läuft alles im Demo-Modus (Beispielartikel, nur in deinem Browser, Passwort der Verwaltung: demo).
+Alles läuft bei Netlify, es braucht kein weiteres Konto.
+- Artikel, Fotos und Shop-Angaben liegen im Netlify-Speicher (Netlify Blobs, Speicher "flozenth", Region Frankfurt).
+- Die Verwaltung (deine-adresse/admin.html) ist mit einem Passwort geschützt.
+- Anfragen aus dem Warenkorb gehen über Netlify Forms (Formular "anfrage") und kommen als E-Mail zu dir.
 
-## 1. Firebase-Projekt anlegen
-1. Öffne https://console.firebase.google.com und melde dich mit einem Google-Konto an.
-2. "Projekt erstellen", Name z. B. flozenth. Google Analytics kannst du ausschalten.
+## Einmal einrichten
+1. Passwort für die Verwaltung: Netlify > dein Projekt > Project configuration > Environment variables >
+   "Add a variable": Name ADMIN_PASSWORD, Wert = ein langes, einzigartiges Passwort (mindestens 8 Zeichen).
+   Danach einmal neu veröffentlichen (Deploys > Trigger deploy), damit das Passwort gilt.
+2. Formulare: Netlify > Forms > Formularerkennung einschalten (falls noch aus), danach neu veröffentlichen.
+3. E-Mail bei Anfragen: Netlify > Forms > Form notifications > Add notification > Email notification,
+   deine E-Mail eintragen und das Formular "anfrage" wählen.
 
-## 2. Datenbank
-1. Links "Build" (Erstellen) > "Firestore Database" > "Datenbank erstellen".
-2. Standort in Europa wählen (z. B. eur3 oder europe-west3). Im Produktionsmodus starten.
-
-## 3. Anmeldung
-1. "Build" > "Authentication" > "Los geht's".
-2. Anmeldemethode "E-Mail/Passwort" aktivieren (nicht "E-Mail-Link"), speichern.
-3. Reiter "Nutzer" > "Nutzer hinzufügen": deine E-Mail und ein langes Passwort. Das ist dein Login für admin.html.
-4. Kopiere danach die "Nutzer-UID" dieses Nutzers (lange Zeichenfolge in der Liste).
-
-## 4. Regeln (wichtig für die Sicherheit)
-Firestore > Reiter "Regeln". Ersetze alles durch den folgenden Text, setze statt DEINE_UID die kopierte UID ein und klicke auf "Veröffentlichen":
-
-    rules_version = '2';
-    service cloud.firestore {
-      match /databases/{database}/documents {
-        match /products/{id} {
-          allow read: if true;
-          allow write: if request.auth != null && request.auth.uid == "DEINE_UID";
-        }
-        match /settings/{id} {
-          allow read: if true;
-          allow write: if request.auth != null && request.auth.uid == "DEINE_UID";
-        }
-      }
-    }
-
-Jeder darf die Artikel lesen (der Shop ist öffentlich). Schreiben darf nur dein Konto.
-
-## 5. Zugangsdaten in den Shop eintragen
-1. Projekteinstellungen (Zahnrad oben links) > "Allgemein" > ganz unten "Meine Apps" > Web-Symbol </> > App registrieren (Name egal, Hosting nicht einrichten).
-2. Du siehst ein Feld firebaseConfig. Kopiere apiKey, authDomain und projectId.
-3. Trage sie in die Datei firebase-config.js ein und lade den Ordner bei Netlify neu hoch (oder ändere die Datei auf GitHub, wenn Netlify mit GitHub verbunden ist).
-Der apiKey ist kein Geheimnis. Geschützt wird deine Datenbank durch die Regeln aus Schritt 4.
-
-## 6. Benutzen
+## Benutzen
 - Shop: deine Netlify-Adresse
-- Verwaltung: deine Netlify-Adresse + /admin.html (Login aus Schritt 3)
-Artikel, Fotos, Preise und Bestand ändern sich sofort, es muss nichts mehr hochgeladen werden.
+- Verwaltung: deine Netlify-Adresse + /admin.html, anmelden mit dem Passwort aus Schritt 1
+- Artikel anpreisen: beim Bearbeiten "Alter Preis" (wird durchgestrichen angezeigt), ein Abzeichen
+  (Neu, Angebot, Bestseller, Limitiert) und "Als Empfehlung hervorheben" (steht groß ganz oben).
 
 ## Hinweise
-- Anfragen: Der Shop sendet sie über Netlify Forms. Dort unter "Forms" die E-Mail-Benachrichtigung einrichten.
-- Fotos werden verkleinert (max. 800 px) und in der Datenbank gespeichert. Bei sehr vielen Artikeln lohnt später ein eigener Bilderspeicher.
-- Der kostenlose Firebase-Tarif hat Tageslimits für Lesezugriffe. Bei kleinem Shop reicht das, prüfe die aktuellen Grenzen in der Firebase-Konsole.
-- Falls die Anmeldung wegen der Domain scheitert: Authentication > Einstellungen > Autorisierte Domains > deine Netlify-Adresse hinzufügen.
+- Passwort ändern: Umgebungsvariable ADMIN_PASSWORD ändern und neu veröffentlichen. Alle bisherigen Anmeldungen enden dann.
+- Nach 5 falschen Passwörtern ist die Anmeldung von diesem Anschluss aus 15 Minuten gesperrt.
+- Fotos werden im Browser auf höchstens 800 px verkleinert.
+- Netlify Forms hat im kostenlosen Tarif eine Monatsgrenze für Einsendungen. Prüfe die aktuellen Grenzen bei Netlify.
+- Ohne Netlify (z. B. die Dateien auf dem eigenen Rechner geöffnet) läuft die Seite im Demo-Modus, Passwort: demo.

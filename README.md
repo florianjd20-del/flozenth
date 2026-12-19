@@ -1,5 +1,8 @@
 # FLOZENTH Shop
 
+Hauptversion: Netlify (Ordner static + netlify/functions). Einrichtung und Bedienung: static/ANLEITUNG.md.
+Die folgende Beschreibung gilt für die ältere Variante mit eigenem Server (server.js).
+
 Shop mit Anmeldung, Bestandsverwaltung (inkl. "Ausverkauft") und Foto-Upload.
 Braucht nur Node.js ab Version 18, keine weiteren Pakete.
 
