@@ -1,0 +1,228 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1700" height="1040" viewBox="0 0 1700 1040" font-family="Helvetica,Arial,sans-serif">
+<defs>
+<linearGradient id="cell" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2a4374"/><stop offset="1" stop-color="#14264a"/></linearGradient>
+<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d6ebfb"/><stop offset="1" stop-color="#f6fafd"/></linearGradient>
+<marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10z" fill="#555"/></marker>
+<style>.t{font-size:22px;font-weight:700;fill:#1d2733}.h{font-size:15px;font-weight:700;fill:#1d2733}.s{font-size:12.5px;fill:#4d5763}.c{font-size:11.5px;fill:#333}</style>
+</defs>
+<rect width="100%" height="100%" fill="#fbfbfa"/>
+<text x="40" y="50" font-size="30" font-weight="700" fill="#1d2733">PV-Dachanlage 7,74 kWp mit Speicher – Verkabelung</text>
+<text x="40" y="78" class="s" font-size="14">18 Module à 430 Wp · 2 Strings à 9 Module · Hybrid-Wechselrichter 8 kW · Batteriespeicher 10 kWh · Einspeisung 400 V 3~</text>
+<rect x="30" y="110" width="760" height="800" rx="10" fill="url(#sky)"/>
+<text x="50" y="140" class="t">Ansicht Haus (Traufseite, Schnitt Technikraum)</text>
+<rect x="30" y="860" width="760" height="50" fill="#7fae5b"/>
+<rect x="90" y="520" width="640" height="340" fill="#efe6d8" stroke="#8a7f70" stroke-width="2"/>
+<rect x="130" y="570" width="80" height="90" fill="#bcd7ee" stroke="#6b737c" stroke-width="2"/><line x1="170" y1="570" x2="170" y2="660" stroke="#6b737c"/>
+<rect x="250" y="570" width="80" height="90" fill="#bcd7ee" stroke="#6b737c" stroke-width="2"/><line x1="290" y1="570" x2="290" y2="660" stroke="#6b737c"/>
+<rect x="560" y="570" width="80" height="90" fill="#bcd7ee" stroke="#6b737c" stroke-width="2"/><line x1="600" y1="570" x2="600" y2="660" stroke="#6b737c"/>
+<rect x="370" y="700" width="70" height="160" fill="#8b5e3c" stroke="#5c3d26" stroke-width="2"/>
+<rect x="480" y="690" width="240" height="170" fill="#ffffff" stroke="#333" stroke-width="2" stroke-dasharray="6 4"/>
+<text x="632" y="854" class="c" font-weight="700" text-anchor="middle">Technikraum</text>
+<rect x="492" y="718" width="50" height="36" rx="3" fill="#6c757d" stroke="#333" stroke-width="1.5"/><text x="517.0" y="740.0" text-anchor="middle" font-size="10.5" font-weight="700" fill="#fff">GAK</text>
+<rect x="560" y="718" width="60" height="60" rx="3" fill="#2b6cb0" stroke="#333" stroke-width="1.5"/><text x="590.0" y="752.0" text-anchor="middle" font-size="10.5" font-weight="700" fill="#fff">WR</text>
+<rect x="560" y="790" width="60" height="50" rx="3" fill="#2f855a" stroke="#333" stroke-width="1.5"/><text x="590.0" y="819.0" text-anchor="middle" font-size="10.5" font-weight="700" fill="#fff">Akku</text>
+<rect x="645" y="718" width="62" height="96" rx="3" fill="#4a5568" stroke="#333" stroke-width="1.5"/><text x="676.0" y="770.0" text-anchor="middle" font-size="10.5" font-weight="700" fill="#fff">Zähler</text>
+<path d="M542 736 H560" stroke="#d62828" stroke-width="3"/>
+<path d="M590 778 V790" stroke="#d62828" stroke-width="3"/>
+<path d="M620 748 H645" stroke="#7b2cbf" stroke-width="3"/>
+<path d="M676 814 V890" stroke="#7b2cbf" stroke-width="3"/><text x="684" y="888" class="c" fill="#fff">zum Netz</text>
+<path d="M516 754 V900" stroke="#3a9d23" stroke-width="2.5"/><text x="410" y="888" class="c" fill="#fff">Fundamenterder</text>
+<polygon points="60,520 760,520 690,260 130,260" fill="#a65a3c" stroke="#6e3a26" stroke-width="2"/>
+<line x1="67.77777777777777" y1="491.1111111111111" x2="752.2222222222222" y2="491.1111111111111" stroke="#8a4a31" stroke-width="1" opacity=".5"/>
+<line x1="75.55555555555556" y1="462.22222222222223" x2="744.4444444444445" y2="462.22222222222223" stroke="#8a4a31" stroke-width="1" opacity=".5"/>
+<line x1="83.33333333333333" y1="433.3333333333333" x2="736.6666666666666" y2="433.3333333333333" stroke="#8a4a31" stroke-width="1" opacity=".5"/>
+<line x1="91.11111111111111" y1="404.44444444444446" x2="728.8888888888889" y2="404.44444444444446" stroke="#8a4a31" stroke-width="1" opacity=".5"/>
+<line x1="98.88888888888889" y1="375.55555555555554" x2="721.1111111111111" y2="375.55555555555554" stroke="#8a4a31" stroke-width="1" opacity=".5"/>
+<line x1="106.66666666666666" y1="346.66666666666663" x2="713.3333333333334" y2="346.66666666666663" stroke="#8a4a31" stroke-width="1" opacity=".5"/>
+<line x1="114.44444444444444" y1="317.77777777777777" x2="705.5555555555555" y2="317.77777777777777" stroke="#8a4a31" stroke-width="1" opacity=".5"/>
+<line x1="122.22222222222223" y1="288.8888888888889" x2="697.7777777777778" y2="288.8888888888889" stroke="#8a4a31" stroke-width="1" opacity=".5"/>
+<text x="410.0" y="250" text-anchor="middle" class="s">Schrägdach 35°, Süd</text>
+<polygon points="159.2,300 203.4,300 184.6,390 135.0,390" fill="url(#cell)" stroke="#1f78d1" stroke-width="2.2"/>
+<line x1="155.2" y1="315.0" x2="200.3" y2="315.0" stroke="#9fb3c8" stroke-width=".5" opacity=".6"/>
+<line x1="151.2" y1="330.0" x2="197.1" y2="330.0" stroke="#9fb3c8" stroke-width=".5" opacity=".6"/>
+<line x1="147.1" y1="345.0" x2="194.0" y2="345.0" stroke="#9fb3c8" stroke-width=".5" opacity=".6"/>
+<line x1="143.1" y1="360.0" x2="190.8" y2="360.0" stroke="#9fb3c8" stroke-width=".5" opacity=".6"/>
+<line x1="139.0" y1="375.0" x2="187.7" y2="375.0" stroke="#9fb3c8" stroke-width=".5" opacity=".6"/>
+<polygon points="207.4,300 251.6,300 238.1,390 188.6,390" fill="url(#cell)" stroke="#1f78d1" stroke-width="2.2"/>
+<line x1="204.3" y1="315.0" x2="249.3" y2="315.0" stroke="#9fb3c8" stroke-width=".5" opacity=".6"/>
+<line x1="201.1" y1="330.0" x2="247.1" y2="330.0" stroke="#9fb3c8" stroke-width=".5" opacity=".6"/>
+<line x1="198.0" y1="345.0" x2="244.8" y2="345.0" stroke="#9fb3c8" stroke-width=".5" opacity=".6"/>
+<line x1="194.8" y1="360.0" x2="242.6" y2="360.0" stroke="#9fb3c8" stroke-width=".5" opacity=".6"/>
+<line x1="191.7" y1="375.0" x2="240.4" y2="375.0" stroke="#9fb3c8" stroke-width=".5" opacity=".6"/>
+<polygon points="255.6,300 299.7,300 291.7,390 242.1,390" fill="url(#cell)" stroke="#1f78d1" stroke-width="2.2"/>
+<line x1="253.3" y1="315.0" x2="298.4" y2="315.0" stroke="#9fb3c8" stroke-width=".5" opacity=".6"/>
+<line x1="251.1" y1="330.0" x2="297.1" y2="330.0" stroke="#9fb3c8" stroke-width=".5" opacity=".6"/>
+<line x1="248.8" y1="345.0" x2="295.7" y2="345.0" stroke="#9fb3c8" stroke-width=".5" opacity=".6"/>
+<line x1="246.6" y1="360.0" x2="294.4" y2="360.0" stroke="#9fb3c8" stroke-width=".5" opacity=".6"/>
+<line x1="244.4" y1="375.0" x2="293.0" y2="375.0" stroke="#9fb3c8" stroke-width=".5" opacity=".6"/>
+<polygon points="303.7,300 347.9,300 345.2,390 295.7,390" fill="url(#cell)" stroke="#1f78d1" stroke-width="2.2"/>
+<line x1="302.4" y1="315.0" x2="347.5" y2="315.0" stroke="#9fb3c8" stroke-width=".5" opacity=".6"/>
+<line x1="301.1" y1="330.0" x2="347.0" y2="330.0" stroke="#9fb3c8" stroke-width=".5" opacity=".6"/>
+<line x1="299.7" y1="345.0" x2="346.6" y2="345.0" stroke="#9fb3c8" stroke-width=".5" opacity=".6"/>
+<line x1="298.4" y1="360.0" x2="346.1" y2="360.0" stroke="#9fb3c8" stroke-width=".5" opacity=".6"/>
+<line x1="297.0" y1="375.0" x2="345.7" y2="375.0" stroke="#9fb3c8" stroke-width=".5" opacity=".6"/>
+<polygon points="351.9,300 396.1,300 398.8,390 349.2,390" fill="url(#cell)" stroke="#1f78d1" stroke-width="2.2"/>
+<line x1="351.5" y1="315.0" x2="396.5" y2="315.0" stroke="#9fb3c8" stroke-width=".5" opacity=".6"/>
+<line x1="351.0" y1="330.0" x2="397.0" y2="330.0" stroke="#9fb3c8" stroke-width=".5" opacity=".6"/>
+<line x1="350.6" y1="345.0" x2="397.4" y2="345.0" stroke="#9fb3c8" stroke-width=".5" opacity=".6"/>
+<line x1="350.1" y1="360.0" x2="397.9" y2="360.0" stroke="#9fb3c8" stroke-width=".5" opacity=".6"/>
+<line x1="349.7" y1="375.0" x2="398.3" y2="375.0" stroke="#9fb3c8" stroke-width=".5" opacity=".6"/>
+<polygon points="400.1,300 444.3,300 452.3,390 402.8,390" fill="url(#cell)" stroke="#1f78d1" stroke-width="2.2"/>
+<line x1="400.5" y1="315.0" x2="445.6" y2="315.0" stroke="#9fb3c8" stroke-width=".5" opacity=".6"/>
+<line x1="401.0" y1="330.0" x2="446.9" y2="330.0" stroke="#9fb3c8" stroke-width=".5" opacity=".6"/>
+<line x1="401.4" y1="345.0" x2="448.3" y2="345.0" stroke="#9fb3c8" stroke-width=".5" opacity=".6"/>
+<line x1="401.9" y1="360.0" x2="449.6" y2="360.0" stroke="#9fb3c8" stroke-width=".5" opacity=".6"/>
+<line x1="402.3" y1="375.0" x2="451.0" y2="375.0" stroke="#9fb3c8" stroke-width=".5" opacity=".6"/>
+<polygon points="448.3,300 492.4,300 505.9,390 456.3,390" fill="url(#cell)" stroke="#1f78d1" stroke-width="2.2"/>
+<line x1="449.6" y1="315.0" x2="494.7" y2="315.0" stroke="#9fb3c8" stroke-width=".5" opacity=".6"/>
+<line x1="450.9" y1="330.0" x2="496.9" y2="330.0" stroke="#9fb3c8" stroke-width=".5" opacity=".6"/>
+<line x1="452.3" y1="345.0" x2="499.2" y2="345.0" stroke="#9fb3c8" stroke-width=".5" opacity=".6"/>
+<line x1="453.6" y1="360.0" x2="501.4" y2="360.0" stroke="#9fb3c8" stroke-width=".5" opacity=".6"/>
+<line x1="455.0" y1="375.0" x2="503.6" y2="375.0" stroke="#9fb3c8" stroke-width=".5" opacity=".6"/>
+<polygon points="496.4,300 540.6,300 559.4,390 509.9,390" fill="url(#cell)" stroke="#1f78d1" stroke-width="2.2"/>
+<line x1="498.7" y1="315.0" x2="543.7" y2="315.0" stroke="#9fb3c8" stroke-width=".5" opacity=".6"/>
+<line x1="500.9" y1="330.0" x2="546.9" y2="330.0" stroke="#9fb3c8" stroke-width=".5" opacity=".6"/>
+<line x1="503.2" y1="345.0" x2="550.0" y2="345.0" stroke="#9fb3c8" stroke-width=".5" opacity=".6"/>
+<line x1="505.4" y1="360.0" x2="553.2" y2="360.0" stroke="#9fb3c8" stroke-width=".5" opacity=".6"/>
+<line x1="507.6" y1="375.0" x2="556.3" y2="375.0" stroke="#9fb3c8" stroke-width=".5" opacity=".6"/>
+<polygon points="544.6,300 588.8,300 613.0,390 563.4,390" fill="url(#cell)" stroke="#1f78d1" stroke-width="2.2"/>
+<line x1="547.7" y1="315.0" x2="592.8" y2="315.0" stroke="#9fb3c8" stroke-width=".5" opacity=".6"/>
+<line x1="550.9" y1="330.0" x2="596.8" y2="330.0" stroke="#9fb3c8" stroke-width=".5" opacity=".6"/>
+<line x1="554.0" y1="345.0" x2="600.9" y2="345.0" stroke="#9fb3c8" stroke-width=".5" opacity=".6"/>
+<line x1="557.2" y1="360.0" x2="604.9" y2="360.0" stroke="#9fb3c8" stroke-width=".5" opacity=".6"/>
+<line x1="560.3" y1="375.0" x2="609.0" y2="375.0" stroke="#9fb3c8" stroke-width=".5" opacity=".6"/>
+<rect x="159" y="280" width="56" height="16" rx="3" fill="#fff"/><text x="163" y="292" class="c" font-weight="700" fill="#1f78d1">String 1</text>
+<path d="M153 345.0 H595" stroke="#1f78d1" stroke-width="1.5" stroke-dasharray="3 3" opacity=".9"/>
+<polygon points="132.3,400 182.5,400 163.6,490 108.1,490" fill="url(#cell)" stroke="#f08c00" stroke-width="2.2"/>
+<line x1="128.3" y1="415.0" x2="179.3" y2="415.0" stroke="#9fb3c8" stroke-width=".5" opacity=".6"/>
+<line x1="124.2" y1="430.0" x2="176.2" y2="430.0" stroke="#9fb3c8" stroke-width=".5" opacity=".6"/>
+<line x1="120.2" y1="445.0" x2="173.0" y2="445.0" stroke="#9fb3c8" stroke-width=".5" opacity=".6"/>
+<line x1="116.2" y1="460.0" x2="169.9" y2="460.0" stroke="#9fb3c8" stroke-width=".5" opacity=".6"/>
+<line x1="112.1" y1="475.0" x2="166.8" y2="475.0" stroke="#9fb3c8" stroke-width=".5" opacity=".6"/>
+<polygon points="186.5,400 236.6,400 223.2,490 167.6,490" fill="url(#cell)" stroke="#f08c00" stroke-width="2.2"/>
+<line x1="183.3" y1="415.0" x2="234.4" y2="415.0" stroke="#9fb3c8" stroke-width=".5" opacity=".6"/>
+<line x1="180.2" y1="430.0" x2="232.1" y2="430.0" stroke="#9fb3c8" stroke-width=".5" opacity=".6"/>
+<line x1="177.0" y1="445.0" x2="229.9" y2="445.0" stroke="#9fb3c8" stroke-width=".5" opacity=".6"/>
+<line x1="173.9" y1="460.0" x2="227.6" y2="460.0" stroke="#9fb3c8" stroke-width=".5" opacity=".6"/>
+<line x1="170.8" y1="475.0" x2="225.4" y2="475.0" stroke="#9fb3c8" stroke-width=".5" opacity=".6"/>
+<polygon points="240.6,400 290.8,400 282.7,490 227.2,490" fill="url(#cell)" stroke="#f08c00" stroke-width="2.2"/>
+<line x1="238.4" y1="415.0" x2="289.4" y2="415.0" stroke="#9fb3c8" stroke-width=".5" opacity=".6"/>
+<line x1="236.1" y1="430.0" x2="288.1" y2="430.0" stroke="#9fb3c8" stroke-width=".5" opacity=".6"/>
+<line x1="233.9" y1="445.0" x2="286.7" y2="445.0" stroke="#9fb3c8" stroke-width=".5" opacity=".6"/>
+<line x1="231.6" y1="460.0" x2="285.4" y2="460.0" stroke="#9fb3c8" stroke-width=".5" opacity=".6"/>
+<line x1="229.4" y1="475.0" x2="284.0" y2="475.0" stroke="#9fb3c8" stroke-width=".5" opacity=".6"/>
+<polygon points="294.8,400 344.9,400 342.2,490 286.7,490" fill="url(#cell)" stroke="#f08c00" stroke-width="2.2"/>
+<line x1="293.4" y1="415.0" x2="344.5" y2="415.0" stroke="#9fb3c8" stroke-width=".5" opacity=".6"/>
+<line x1="292.1" y1="430.0" x2="344.0" y2="430.0" stroke="#9fb3c8" stroke-width=".5" opacity=".6"/>
+<line x1="290.7" y1="445.0" x2="343.6" y2="445.0" stroke="#9fb3c8" stroke-width=".5" opacity=".6"/>
+<line x1="289.4" y1="460.0" x2="343.1" y2="460.0" stroke="#9fb3c8" stroke-width=".5" opacity=".6"/>
+<line x1="288.0" y1="475.0" x2="342.7" y2="475.0" stroke="#9fb3c8" stroke-width=".5" opacity=".6"/>
+<polygon points="348.9,400 399.1,400 401.8,490 346.2,490" fill="url(#cell)" stroke="#f08c00" stroke-width="2.2"/>
+<line x1="348.5" y1="415.0" x2="399.5" y2="415.0" stroke="#9fb3c8" stroke-width=".5" opacity=".6"/>
+<line x1="348.0" y1="430.0" x2="400.0" y2="430.0" stroke="#9fb3c8" stroke-width=".5" opacity=".6"/>
+<line x1="347.6" y1="445.0" x2="400.4" y2="445.0" stroke="#9fb3c8" stroke-width=".5" opacity=".6"/>
+<line x1="347.1" y1="460.0" x2="400.9" y2="460.0" stroke="#9fb3c8" stroke-width=".5" opacity=".6"/>
+<line x1="346.7" y1="475.0" x2="401.3" y2="475.0" stroke="#9fb3c8" stroke-width=".5" opacity=".6"/>
+<polygon points="403.1,400 453.2,400 461.3,490 405.8,490" fill="url(#cell)" stroke="#f08c00" stroke-width="2.2"/>
+<line x1="403.5" y1="415.0" x2="454.6" y2="415.0" stroke="#9fb3c8" stroke-width=".5" opacity=".6"/>
+<line x1="404.0" y1="430.0" x2="455.9" y2="430.0" stroke="#9fb3c8" stroke-width=".5" opacity=".6"/>
+<line x1="404.4" y1="445.0" x2="457.3" y2="445.0" stroke="#9fb3c8" stroke-width=".5" opacity=".6"/>
+<line x1="404.9" y1="460.0" x2="458.6" y2="460.0" stroke="#9fb3c8" stroke-width=".5" opacity=".6"/>
+<line x1="405.3" y1="475.0" x2="460.0" y2="475.0" stroke="#9fb3c8" stroke-width=".5" opacity=".6"/>
+<polygon points="457.2,400 507.4,400 520.8,490 465.3,490" fill="url(#cell)" stroke="#f08c00" stroke-width="2.2"/>
+<line x1="458.6" y1="415.0" x2="509.6" y2="415.0" stroke="#9fb3c8" stroke-width=".5" opacity=".6"/>
+<line x1="459.9" y1="430.0" x2="511.9" y2="430.0" stroke="#9fb3c8" stroke-width=".5" opacity=".6"/>
+<line x1="461.3" y1="445.0" x2="514.1" y2="445.0" stroke="#9fb3c8" stroke-width=".5" opacity=".6"/>
+<line x1="462.6" y1="460.0" x2="516.4" y2="460.0" stroke="#9fb3c8" stroke-width=".5" opacity=".6"/>
+<line x1="464.0" y1="475.0" x2="518.6" y2="475.0" stroke="#9fb3c8" stroke-width=".5" opacity=".6"/>
+<polygon points="511.4,400 561.5,400 580.4,490 524.8,490" fill="url(#cell)" stroke="#f08c00" stroke-width="2.2"/>
+<line x1="513.6" y1="415.0" x2="564.7" y2="415.0" stroke="#9fb3c8" stroke-width=".5" opacity=".6"/>
+<line x1="515.9" y1="430.0" x2="567.8" y2="430.0" stroke="#9fb3c8" stroke-width=".5" opacity=".6"/>
+<line x1="518.1" y1="445.0" x2="571.0" y2="445.0" stroke="#9fb3c8" stroke-width=".5" opacity=".6"/>
+<line x1="520.4" y1="460.0" x2="574.1" y2="460.0" stroke="#9fb3c8" stroke-width=".5" opacity=".6"/>
+<line x1="522.6" y1="475.0" x2="577.2" y2="475.0" stroke="#9fb3c8" stroke-width=".5" opacity=".6"/>
+<polygon points="565.5,400 615.7,400 639.9,490 584.4,490" fill="url(#cell)" stroke="#f08c00" stroke-width="2.2"/>
+<line x1="568.7" y1="415.0" x2="619.7" y2="415.0" stroke="#9fb3c8" stroke-width=".5" opacity=".6"/>
+<line x1="571.8" y1="430.0" x2="623.8" y2="430.0" stroke="#9fb3c8" stroke-width=".5" opacity=".6"/>
+<line x1="575.0" y1="445.0" x2="627.8" y2="445.0" stroke="#9fb3c8" stroke-width=".5" opacity=".6"/>
+<line x1="578.1" y1="460.0" x2="631.8" y2="460.0" stroke="#9fb3c8" stroke-width=".5" opacity=".6"/>
+<line x1="581.2" y1="475.0" x2="635.9" y2="475.0" stroke="#9fb3c8" stroke-width=".5" opacity=".6"/>
+<rect x="108" y="498" width="56" height="16" rx="3" fill="#fff"/><text x="112" y="510" class="c" font-weight="700" fill="#f08c00">String 2</text>
+<path d="M126 445.0 H622" stroke="#f08c00" stroke-width="1.5" stroke-dasharray="3 3" opacity=".9"/>
+<path d="M601 340.0 H664 V690" stroke="#d62828" stroke-width="2.5" fill="none"/>
+<path d="M601 350.0 H672 V690" stroke="#222" stroke-width="2.5" fill="none"/>
+<path d="M628 440.0 H686 V690" stroke="#d62828" stroke-width="2.5" fill="none"/>
+<path d="M628 450.0 H694 V690" stroke="#222" stroke-width="2.5" fill="none"/>
+<rect x="656" y="520" width="46" height="170" fill="none" stroke="#8a7f70" stroke-dasharray="4 3"/>
+<path d="M664 690 V702 H510 V718" stroke="#d62828" stroke-width="3" fill="none"/>
+<path d="M694 690 V710 H524 V718" stroke="#222" stroke-width="3" fill="none"/>
+<text x="648" y="538" class="c" text-anchor="end">DC-Leitungen im Leerrohr</text>
+<path d="M87 495 L100 520 V860" stroke="#3a9d23" stroke-width="2.5" fill="none"/>
+<text x="100" y="545" class="c" fill="#3a9d23" font-weight="700">Potentialausgleich</text><text x="100" y="559" class="c" fill="#3a9d23">Modulrahmen / Montagesystem</text>
+<text x="830" y="140" class="t">Verkabelungsplan (Prinzipschaltbild)</text>
+<rect x="830" y="160" width="380" height="110" rx="8" fill="#fff" stroke="#333" stroke-width="2"/>
+<text x="842" y="182" class="h">① PV-Generator (Dach)</text>
+<text x="842" y="202" class="s">String 1: 9 × 430 Wp → Voc ≈ 347 V</text>
+<text x="842" y="218" class="s">String 2: 9 × 430 Wp → Voc ≈ 347 V</text>
+<text x="842" y="234" class="s">Isc ≈ 14 A je String</text>
+<rect x="830" y="330" width="380" height="100" rx="8" fill="#fff" stroke="#333" stroke-width="2"/>
+<text x="842" y="352" class="h">② Generatoranschlusskasten (GAK)</text>
+<text x="842" y="372" class="s">DC-Lasttrennschalter je String</text>
+<text x="842" y="388" class="s">DC-Überspannungsschutz Typ 2</text>
+<rect x="830" y="490" width="380" height="120" rx="8" fill="#eef5ff" stroke="#333" stroke-width="2"/>
+<text x="842" y="512" class="h">③ Hybrid-Wechselrichter 8 kW</text>
+<text x="842" y="532" class="s">MPPT 1 ← String 1</text>
+<text x="842" y="548" class="s">MPPT 2 ← String 2</text>
+<text x="842" y="564" class="s">Batterieanschluss, AC-Ausgang 400 V 3~</text>
+<rect x="1300" y="490" width="340" height="120" rx="8" fill="#eefaf1" stroke="#333" stroke-width="2"/>
+<text x="1312" y="512" class="h">④ Batteriespeicher 10 kWh</text>
+<text x="1312" y="532" class="s">Lithium-Eisenphosphat (LFP)</text>
+<text x="1312" y="548" class="s">DC-Verbindung zum Wechselrichter</text>
+<text x="1312" y="564" class="s">inkl. Batteriemanagement (BMS)</text>
+<rect x="830" y="670" width="380" height="80" rx="8" fill="#fff" stroke="#333" stroke-width="2"/>
+<text x="842" y="692" class="h">⑤ AC-Absicherung</text>
+<text x="842" y="712" class="s">Leitungsschutzschalter B16 3-polig</text>
+<text x="842" y="728" class="s">Fehlerstromschutz (FI) je nach Gerät</text>
+<rect x="830" y="810" width="380" height="110" rx="8" fill="#fff" stroke="#333" stroke-width="2"/>
+<text x="842" y="832" class="h">⑥ Zählerschrank</text>
+<text x="842" y="852" class="s">Zweirichtungszähler (Bezug/Einspeisung)</text>
+<text x="842" y="868" class="s">NA-Schutz (im WR integriert)</text>
+<text x="842" y="884" class="s">Smart Meter für Speichersteuerung</text>
+<rect x="1340" y="810" width="300" height="46" rx="8" fill="#fff" stroke="#333" stroke-width="2"/>
+<text x="1352" y="832" class="h">⑦ Öffentliches Netz</text>
+<rect x="1340" y="874" width="300" height="46" rx="8" fill="#fff" stroke="#333" stroke-width="2"/>
+<text x="1352" y="896" class="h">⑧ Hausverteilung</text>
+<rect x="1300" y="330" width="340" height="100" rx="8" fill="#f3faef" stroke="#3a9d23" stroke-width="2"/>
+<text x="1312" y="352" class="h">Potentialausgleichsschiene (PAS)</text>
+<text x="1312" y="372" class="s">Montagesystem, GAK, WR, Zählerschrank</text>
+<text x="1312" y="388" class="s">→ Fundamenterder</text>
+<line x1="880" y1="270" x2="880" y2="330" stroke="#d62828" stroke-width="3"/>
+<line x1="880" y1="430" x2="880" y2="490" stroke="#d62828" stroke-width="3"/>
+<line x1="900" y1="270" x2="900" y2="330" stroke="#222" stroke-width="3"/>
+<line x1="900" y1="430" x2="900" y2="490" stroke="#222" stroke-width="3"/>
+<line x1="1120" y1="270" x2="1120" y2="330" stroke="#d62828" stroke-width="3"/>
+<line x1="1120" y1="430" x2="1120" y2="490" stroke="#d62828" stroke-width="3"/>
+<line x1="1140" y1="270" x2="1140" y2="330" stroke="#222" stroke-width="3"/>
+<line x1="1140" y1="430" x2="1140" y2="490" stroke="#222" stroke-width="3"/>
+<text x="910" y="305" class="c" fill="#1f78d1" font-weight="700">String 1 (+/−)</text><text x="1150" y="305" class="c" fill="#f08c00" font-weight="700">String 2</text>
+<text x="910" y="465" class="c">Solarkabel H1Z2Z2-K 6 mm²</text>
+<line x1="1210" y1="540" x2="1300" y2="540" stroke="#d62828" stroke-width="3"/><line x1="1210" y1="560" x2="1300" y2="560" stroke="#222" stroke-width="3"/>
+<text x="1216" y="530" class="c">DC 16 mm²</text>
+<line x1="1210" y1="590" x2="1300" y2="590" stroke="#1f78d1" stroke-width="2" stroke-dasharray="5 4"/><text x="1216" y="605" class="c" fill="#1f78d1">CAN/RS485</text>
+<line x1="1020" y1="610" x2="1020" y2="670" stroke="#7b2cbf" stroke-width="5"/><text x="1030" y="645" class="c">NYM-J 5 × 2,5 mm² (L1 L2 L3 N PE)</text>
+<line x1="1020" y1="750" x2="1020" y2="810" stroke="#7b2cbf" stroke-width="5"/>
+<path d="M1210 833 H1340" stroke="#7b2cbf" stroke-width="5"/><path d="M1210 897 H1340" stroke="#7b2cbf" stroke-width="5"/>
+<text x="1220" y="826" class="c">Einspeisung/Bezug</text><text x="1220" y="890" class="c">Eigenverbrauch</text>
+<path d="M830 900 H814 V560 H830" stroke="#1f78d1" stroke-width="2" stroke-dasharray="5 4" fill="none"/><text x="808" y="730" class="c" fill="#1f78d1" transform="rotate(-90 808 730)" text-anchor="middle">Messdaten Smart Meter</text>
+<path d="M1210 215 H1470 V330" stroke="#3a9d23" stroke-width="2.5" fill="none"/>
+<path d="M1210 380 H1300" stroke="#3a9d23" stroke-width="2.5"/>
+<path d="M1210 510 H1250 V410 H1300" stroke="#3a9d23" stroke-width="2.5" fill="none"/>
+<text x="1230" y="208" class="c" fill="#3a9d23">PE / Potentialausgleich 6–16 mm²</text>
+<text x="40" y="950" class="h">Legende</text>
+<line x1="40" y1="968" x2="76" y2="968" stroke="#d62828" stroke-width="3" stroke-dasharray=""/><text x="84" y="972" class="s">DC Plus</text>
+<line x1="150.4" y1="968" x2="186.4" y2="968" stroke="#222" stroke-width="3" stroke-dasharray=""/><text x="194.4" y="972" class="s">DC Minus</text>
+<line x1="268.0" y1="968" x2="304.0" y2="968" stroke="#7b2cbf" stroke-width="5" stroke-dasharray=""/><text x="312.0" y="972" class="s">AC 400 V 3~</text>
+<line x1="407.2" y1="968" x2="443.2" y2="968" stroke="#3a9d23" stroke-width="2.5" stroke-dasharray=""/><text x="451.2" y="972" class="s">Schutzleiter / Potentialausgleich</text>
+<line x1="704.8" y1="968" x2="740.8" y2="968" stroke="#1f78d1" stroke-width="2" stroke-dasharray="5 4"/><text x="748.8" y="972" class="s">Datenleitung</text>
+<text x="40" y="1004" class="s">Schematische Darstellung mit Beispielwerten. Planung und Anschluss nur durch eine Elektrofachkraft; Anmeldung beim Netzbetreiber und Eintrag im Marktstammdatenregister erforderlich (VDE-AR-N 4105).</text>
+</svg>
