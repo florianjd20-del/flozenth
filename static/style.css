@@ -163,3 +163,21 @@ footer{white-space:normal}
 .pill.sold{color:var(--danger);border-color:var(--danger)}
 .tag.low{color:var(--hot);border-color:var(--hot)}
 .btn.primary[disabled]:hover{box-shadow:none}
+
+/* Anpreisen: Abzeichen, alter Preis, Empfehlung */
+.badge{position:absolute;right:10px;top:10px;z-index:1;background:var(--hot);color:var(--hot-fg);border-radius:6px;padding:3px 9px;font-family:var(--font-mono);font-size:11px;font-weight:600;letter-spacing:.02em}
+.price s{opacity:.6;font-weight:400;margin-right:6px}
+.prices{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.was{font-family:var(--font-mono);font-size:13px;color:var(--muted);text-decoration:line-through}
+.card.feat{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.ribbon{position:absolute;left:10px;bottom:10px;z-index:1;background:var(--accent);color:var(--accent-fg);border-radius:6px;padding:3px 9px;font-family:var(--font-mono);font-size:11px;font-weight:600}
+@media (min-width:760px){
+  .card.feat{grid-column:span 2;flex-direction:row}
+  .card.feat .pic{width:50%;aspect-ratio:auto;min-height:100%}
+  .card.feat .info{width:50%;padding:22px}
+  .card.feat .info h3{font-size:1.35rem}
+}
+.pill.hot{color:var(--hot-fg);background:var(--hot);border-color:var(--hot)}
+label.check{flex-direction:row;align-items:center;gap:8px;color:var(--fg);font-size:14px}
+label.check input{width:18px;height:18px;accent-color:var(--accent)}
+.buy .btn{white-space:nowrap}

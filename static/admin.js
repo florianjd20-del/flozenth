@@ -16,8 +16,9 @@ function render(){
   var scroll=window.scrollY;
   if(!user){
     app.innerHTML='<div class="wrap"><div class="adm"><h1>Verwaltung</h1>'+
-      (D.isDemo?'<div class="box"><span class="note">Demo-Modus: Firebase ist noch nicht eingerichtet. Melde dich mit irgendeiner E-Mail und dem Passwort <b>demo</b> an. Alles bleibt nur in diesem Browser.</span></div>':'')+
-      '<form id="loginform" class="box"><label>E-Mail<input type="email" id="l-mail" autocomplete="username"></label>'+
+      (D.isDemo?'<div class="box"><span class="note">Demo-Modus: Die Seite läuft nicht auf Netlify. Melde dich mit dem Passwort <b>demo</b> an. Alles bleibt nur in diesem Browser.</span></div>':'')+
+      (D.passwordMissing?'<div class="box"><span class="status err">Das Verwaltungs-Passwort ist noch nicht eingerichtet. Trage es bei Netlify als Umgebungsvariable ADMIN_PASSWORD ein (mindestens 8 Zeichen) und veröffentliche die Seite neu.</span></div>':'')+
+      '<form id="loginform" class="box"><input type="text" id="l-mail" autocomplete="username" value="admin" hidden>'+
       '<label>Passwort<input type="password" id="l-pw" autocomplete="current-password"></label>'+
       (loginErr?'<span class="status err" role="alert">'+esc(loginErr)+'</span>':'')+
       '<button class="btn primary" type="submit"'+(busy?' disabled':'')+'>'+(busy?'Wird angemeldet …':'Anmelden')+'</button></form>'+
@@ -29,8 +30,9 @@ function render(){
     var ctl=p.stock===null?
       '<button class="btn small" data-act="stock-set" data-id="'+esc(p.id)+'" data-v="0">Ausverkauft setzen</button>':
       '<div class="qty"><button data-act="stock-d" data-id="'+esc(p.id)+'" data-v="-1" aria-label="Bestand verringern">−</button><span>'+p.stock+'</span><button data-act="stock-d" data-id="'+esc(p.id)+'" data-v="1" aria-label="Bestand erhöhen">+</button></div>';
+    var flags=(p.featured?'<span class="pill hot">★ Empfehlung</span>':'')+(p.badge?'<span class="pill hot">'+esc(p.badge)+'</span>':'');
     return '<div class="arow">'+(p.img?'<img class="thumb" src="'+p.img+'" alt="">':'<span class="thumb"></span>')+
-      '<span class="nm">'+esc(p.name)+' <span class="note">'+eur(p.price)+'</span></span>'+pill+ctl+
+      '<span class="nm">'+esc(p.name)+' <span class="note">'+(p.oldPrice?'<s>'+eur(p.oldPrice)+'</s> ':'')+eur(p.price)+'</span></span>'+flags+pill+ctl+
       '<button class="btn small" data-act="edit" data-id="'+esc(p.id)+'">Bearbeiten</button>'+
       '<button class="btn small danger" data-act="del" data-id="'+esc(p.id)+'">'+(confirmId===p.id?'Wirklich löschen?':'Löschen')+'</button></div>';
   }).join('');
@@ -43,6 +45,9 @@ function render(){
       '<label>Bestand (leer = auf Bestellung)<input type="number" id="e-stock" min="0" step="1" inputmode="numeric" value="'+(e.stock===null?'':esc(e.stock))+'"></label></div>'+
       '<div class="two"><label>Kategorie<input type="text" id="e-cat" value="'+esc(e.cat)+'" placeholder="z. B. Deko"></label>'+
       '<label>Material<input type="text" id="e-mat" value="'+esc(e.material)+'" placeholder="PLA, PETG, TPU"></label></div>'+
+      '<div class="two"><label>Alter Preis (durchgestrichen, leer = keiner)<input type="number" id="e-old" min="0" step="0.1" inputmode="decimal" value="'+(e.oldPrice?esc(e.oldPrice):'')+'"></label>'+
+      '<label>Abzeichen<select id="e-badge"><option value="">Keins</option>'+D.BADGES.map(function(b){return '<option'+(e.badge===b?' selected':'')+'>'+esc(b)+'</option>';}).join('')+'</select></label></div>'+
+      '<label class="check"><input type="checkbox" id="e-feat"'+(e.featured?' checked':'')+'> Als Empfehlung hervorheben (steht ganz oben und groß im Shop)</label>'+
       '<label>Maße<input type="text" id="e-size" value="'+esc(e.size)+'" placeholder="80 x 40 x 30 mm"></label>'+
       '<label>Beschreibung<textarea id="e-desc">'+esc(e.desc)+'</textarea></label>'+
       '<div style="display:grid;gap:8px"><span class="note">Foto</span><div style="display:flex;gap:8px;flex-wrap:wrap">'+
@@ -53,13 +58,13 @@ function render(){
       '<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn primary" data-act="save-item"'+(busy?' disabled':'')+'>Artikel speichern</button><button class="btn" data-act="cancel-item">Abbrechen</button></div></div></div>';
   }
   app.innerHTML='<div class="wrap"><div class="adm"><div class="top"><h1>Verwaltung</h1><div><a class="btn small" href="index.html">Zur Shop-Seite</a><button class="btn small" data-act="logout">Abmelden</button></div></div>'+
-    (D.isDemo?'<div class="box"><span class="note">Demo-Modus: Firebase ist noch nicht eingerichtet. Änderungen gelten nur in diesem Browser.</span></div>':'')+
+    (D.isDemo?'<div class="box"><span class="note">Demo-Modus: Die Seite läuft nicht auf Netlify. Änderungen gelten nur in diesem Browser.</span></div>':'')+
     '<span class="status '+msg.cls+'" role="status">'+esc(msg.text)+'</span>'+
     '<div class="box"><div class="phead"><h3>Artikel</h3><button class="btn primary small" data-act="new">Neuer Artikel</button></div>'+
     (!loaded?'<p class="note">Wird geladen …</p>':(rows||'<p class="note">Noch keine Artikel.</p>'))+'</div>'+ed+
     '<div class="box"><h3>Shop-Angaben</h3><div class="form"><label>Shop-Name<input type="text" id="s-name" value="'+esc(shop.name)+'"></label>'+
     '<label>Kurzbeschreibung<textarea id="s-tag">'+esc(shop.tagline)+'</textarea></label>'+
-    '<label>Deine E-Mail (wird bei Anfragen angezeigt, wenn der Versand nicht klappt)<input type="email" id="s-mail" value="'+esc(shop.email)+'"></label>'+
+    '<label>Deine E-Mail (wird Kunden angezeigt, falls der direkte Versand einmal nicht klappt)<input type="email" id="s-mail" value="'+esc(shop.email)+'"></label>'+
     '<label>Fußzeile (z. B. Impressum, Lieferzeit)<textarea id="s-legal">'+esc(shop.legal)+'</textarea></label>'+
     '<div><button class="btn" data-act="save-shop">Shop-Angaben speichern</button></div></div></div></div></div>';
   window.scrollTo(0,scroll);
@@ -69,6 +74,8 @@ function syncEditor(){
   if(!editing||!document.getElementById('e-name')) return;
   editing.name=val('e-name'); editing.price=Math.max(0,parseFloat(val('e-price'))||0);
   var sv=val('e-stock').trim(); editing.stock=sv===''?null:Math.max(0,parseInt(sv,10)||0);
+  var ov=val('e-old').trim(); editing.oldPrice=ov===''?0:Math.max(0,parseFloat(ov)||0);
+  editing.badge=val('e-badge'); var fe=document.getElementById('e-feat'); editing.featured=!!(fe&&fe.checked);
   editing.cat=val('e-cat').trim(); editing.material=val('e-mat').trim(); editing.size=val('e-size').trim(); editing.desc=val('e-desc').trim();
 }
 
@@ -101,7 +108,7 @@ app.addEventListener('click',function(ev){
   switch(a){
     case 'logout': D.logout().then(function(){user=null;editing=null;render();}); break;
     case 'new':
-      editing={id:D.newId(),isNew:true,name:'',price:0,cat:'',material:'',size:'',desc:'',img:'',stock:1}; fotoNote=''; setMsg(''); render();
+      editing={id:D.newId(),isNew:true,name:'',price:0,oldPrice:0,badge:'',featured:false,cat:'',material:'',size:'',desc:'',img:'',stock:1}; fotoNote=''; setMsg(''); render();
       var ei=document.getElementById('editor'); if(ei) ei.scrollIntoView({behavior:'smooth',block:'start'}); break;
     case 'edit':
       p=byId(id); if(!p) break; editing=Object.assign({},p,{isNew:false}); fotoNote=''; setMsg(''); render();
@@ -110,6 +117,7 @@ app.addEventListener('click',function(ev){
     case 'rmimg': editing.img=''; render(); break;
     case 'save-item':
       if(!editing.name.trim()){setMsg('Bitte gib dem Artikel einen Namen.','err');render();break;}
+      if(editing.oldPrice&&editing.oldPrice<=editing.price){setMsg('Der alte Preis muss höher sein als der neue Preis. Lass das Feld sonst leer.','err');render();break;}
       var item=editing;
       run(D.saveProduct(item),'Artikel gespeichert.').then(function(){ if(msg.cls==='ok'){editing=null;render();} });
       break;

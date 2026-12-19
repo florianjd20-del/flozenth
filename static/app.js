@@ -25,11 +25,13 @@ function pic(p){
 }
 function card(p){
   var specs=[p.material,p.size].filter(Boolean).map(function(s){return '<span>'+esc(s)+'</span>'}).join('');
+  var badge=p.badge?'<span class="badge">'+esc(p.badge)+'</span>':(p.oldPrice>p.price?'<span class="badge">−'+Math.round((1-p.price/p.oldPrice)*100)+' %</span>':'');
+  var ribbon=p.featured?'<span class="ribbon">★ Empfehlung</span>':'';
   var tag=soldOut(p)?'<span class="tag">Ausverkauft</span>':(p.stock!==null&&p.stock<=3?'<span class="tag low">Nur noch '+p.stock+'</span>':'');
-  return '<article class="card"><div class="pic">'+pic(p)+tag+'</div>'+
+  return '<article class="card'+(p.featured?' feat':'')+'"><div class="pic">'+pic(p)+tag+badge+ribbon+'</div>'+
     '<div class="info"><h3>'+esc(p.name)+'</h3>'+(specs?'<div class="specs">'+specs+'</div>':'')+
     (p.desc?'<p>'+esc(p.desc)+'</p>':'')+
-    '<div class="buy"><span class="price">'+eur(p.price)+'</span>'+
+    '<div class="buy"><span class="prices">'+(p.oldPrice>p.price?'<span class="was" aria-label="statt '+eur(p.oldPrice)+'">'+eur(p.oldPrice)+'</span>':'')+'<span class="price">'+eur(p.price)+'</span></span>'+
     '<button class="btn primary" data-act="add" data-id="'+esc(p.id)+'"'+(soldOut(p)?' disabled':'')+'>'+(soldOut(p)?'Ausverkauft':'In den Korb')+'</button></div></div></article>';
 }
 function marquee(m){
@@ -48,7 +50,7 @@ function render(){
   else if(loadErr) grid='<p class="empty">Die Artikel konnten nicht geladen werden. Bitte lade die Seite neu.</p>';
   else if(list.length) grid='<div class="grid">'+list.map(card).join('')+'</div>';
   else grid='<p class="empty">'+(state.products.length?'In dieser Kategorie gibt es noch keine Artikel.':'Hier kommen bald neue Artikel.')+'</p>';
-  var demo=isDemo?'<div class="owner"><div class="wrap"><span>Demo-Modus: Firebase ist noch nicht eingerichtet, die Artikel sind Beispiele und gelten nur in diesem Browser. <a href="admin.html" style="color:var(--fg)">Zur Verwaltung</a></span></div></div>':'';
+  var demo=isDemo?'<div class="owner"><div class="wrap"><span>Demo-Modus: Die Seite läuft nicht auf Netlify, die Artikel sind Beispiele und gelten nur in diesem Browser. <a href="admin.html" style="color:var(--fg)">Zur Verwaltung</a></span></div></div>':'';
   app.innerHTML=demo+
     '<div class="nav"><div class="wrap"><div class="logo"><i></i><span>'+esc(state.shop.name)+'</span></div>'+
     '<button class="btn small" data-act="open-cart">Warenkorb <span class="count">'+cartCount()+'</span></button></div></div>'+
@@ -179,7 +181,7 @@ app.addEventListener('pointermove',function(ev){
     if(!c||c.src!==p.img){c=imgs[p.id]={src:p.img,im:new Image()};c.im.src=p.img;}
     return (c.im.complete&&c.im.naturalWidth)?c.im:null;
   }
-  function heroProducts(){return state.products.length?state.products:[{id:'demo',name:'Vase',price:0,img:''}];}
+  function heroProducts(){var f=state.products.filter(function(p){return p.featured;});if(f.length)return f;return state.products.length?state.products:[{id:'demo',name:'Vase',price:0,img:''}];}
   function nozzle(ctx,nx,ny,done,glow){
     if(!done&&glow){
       var gl=ctx.createRadialGradient(nx,ny,0,nx,ny,18);
