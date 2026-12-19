@@ -3,7 +3,7 @@ import * as D from './data.js';
 var app = document.getElementById('app');
 var user = null, products = [], shop = Object.assign({}, D.DEFAULT_SHOP);
 var editing = null, confirmId = null, loaded = false, busy = false;
-var msg = {text:'', cls:''}, loginErr = '', fotoNote = '';
+var msg = {text:'', cls:''}, loginErr = '', fotoNote = '', shopDraft = null;
 
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]});}
 var fmt = new Intl.NumberFormat('de-DE',{style:'currency',currency:'EUR'});
@@ -36,6 +36,7 @@ function render(){
       '<button class="btn small" data-act="edit" data-id="'+esc(p.id)+'">Bearbeiten</button>'+
       '<button class="btn small danger" data-act="del" data-id="'+esc(p.id)+'">'+(confirmId===p.id?'Wirklich löschen?':'Löschen')+'</button></div>';
   }).join('');
+  var sv=shopDraft||shop;
   var ed='';
   if(editing){
     var e=editing;
@@ -62,14 +63,21 @@ function render(){
     '<span class="status '+msg.cls+'" role="status">'+esc(msg.text)+'</span>'+
     '<div class="box"><div class="phead"><h3>Artikel</h3><button class="btn primary small" data-act="new">Neuer Artikel</button></div>'+
     (!loaded?'<p class="note">Wird geladen …</p>':(rows||'<p class="note">Noch keine Artikel.</p>'))+'</div>'+ed+
-    '<div class="box"><h3>Shop-Angaben</h3><div class="form"><label>Shop-Name<input type="text" id="s-name" value="'+esc(shop.name)+'"></label>'+
-    '<label>Kurzbeschreibung<textarea id="s-tag">'+esc(shop.tagline)+'</textarea></label>'+
-    '<label>Deine E-Mail (wird Kunden angezeigt, falls der direkte Versand einmal nicht klappt)<input type="email" id="s-mail" value="'+esc(shop.email)+'"></label>'+
-    '<label>Fußzeile (z. B. Impressum, Lieferzeit)<textarea id="s-legal">'+esc(shop.legal)+'</textarea></label>'+
+    '<div class="box"><h3>Shop-Angaben</h3><div class="form"><label>Shop-Name<input type="text" id="s-name" value="'+esc(sv.name)+'"></label>'+
+    '<label>Kurzbeschreibung<textarea id="s-tag">'+esc(sv.tagline)+'</textarea></label>'+
+    '<label>Deine E-Mail (wird Kunden angezeigt, falls der direkte Versand einmal nicht klappt)<input type="email" id="s-mail" inputmode="email" autocomplete="email" value="'+esc(sv.email)+'"></label>'+
+    '<label>Fußzeile (z. B. Impressum, Lieferzeit)<textarea id="s-legal">'+esc(sv.legal)+'</textarea></label>'+
+    (shopDraft?'<span class="status err">Noch nicht gespeichert: bitte auf „Shop-Angaben speichern“ tippen.</span>':'')+
     '<div><button class="btn" data-act="save-shop">Shop-Angaben speichern</button></div></div></div></div></div>';
   window.scrollTo(0,scroll);
 }
 
+function syncShop(){
+  if(!document.getElementById('s-name')) return;
+  var d={name:val('s-name'),tagline:val('s-tag'),email:val('s-mail'),legal:val('s-legal')};
+  var changed=d.name!==shop.name||d.tagline!==shop.tagline||d.email!==shop.email||d.legal!==shop.legal;
+  shopDraft=changed?d:null;
+}
 function syncEditor(){
   if(!editing||!document.getElementById('e-name')) return;
   editing.name=val('e-name'); editing.price=Math.max(0,parseFloat(val('e-price'))||0);
@@ -105,6 +113,7 @@ app.addEventListener('click',function(ev){
   var t=ev.target.closest('[data-act]'); if(!t) return;
   var a=t.getAttribute('data-act'), id=t.getAttribute('data-id'), p;
   if(editing) syncEditor();
+  syncShop();
   switch(a){
     case 'logout': D.logout().then(function(){user=null;editing=null;render();}); break;
     case 'new':
@@ -131,7 +140,9 @@ app.addEventListener('click',function(ev){
       if(confirmId!==id){confirmId=id;render();break;}
       confirmId=null; run(D.deleteProduct(id),'Artikel gelöscht.'); break;
     case 'save-shop':
-      run(D.saveShop({name:val('s-name'),tagline:val('s-tag'),email:val('s-mail'),legal:val('s-legal')}),'Shop-Angaben gespeichert.'); break;
+      var sd={name:val('s-name'),tagline:val('s-tag'),email:val('s-mail').trim(),legal:val('s-legal')};
+      if(sd.email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(sd.email)){shopDraft=sd;setMsg('Die E-Mail-Adresse sieht nicht richtig aus.','err');render();break;}
+      run(D.saveShop(sd),'Shop-Angaben gespeichert.').then(function(){ if(msg.cls==='ok') shopDraft=null; render(); }); break;
   }
 });
 app.addEventListener('submit',function(ev){
