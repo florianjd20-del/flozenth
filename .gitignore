@@ -1,2 +1,7 @@
 data/
 node_modules/
+
+# Video-Skills
+.claude/skills/*/.venv/
+.claude/skills/*/stories/*/out/
+__pycache__/
