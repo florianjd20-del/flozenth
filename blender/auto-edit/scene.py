@@ -107,96 +107,42 @@ def spin(o,sgn=1):
     o.rotation_mode='XYZ'
 paint=mat('PaintBlack',(.004,.005,.007),.22,.35,coat=1); 
 trim=mat('Trim',(.012,.012,.014),.4)
-def load_car(kind):
-    before=set(bpy.data.objects)
-    bpy.ops.import_scene.gltf(filepath=CAR)
-    obs=[o for o in bpy.data.objects if o not in before]
-    root=link(bpy.data.objects.new('CAR_'+kind,None))
-    for o in obs:
-        if o.parent is None: o.parent=root
-    for o in obs:
-        if o.type!='MESH': continue
-        n=o.name.split('.')[0]
-        if n=='License Plate' or n.startswith(('Interior','Engine','BodyWindshieldWipers','BodyHoodInterior','BodyHoodUnder')): o.hide_render=True;o.hide_viewport=True
-        for i,m in enumerate(o.data.materials):
-            mn=m.name.split('.')[0]
-            if kind=='hero':
-                if mn.startswith('Paint 1') : o.data.materials[i]=paint
-                elif mn.startswith('Paint 2'): o.data.materials[i]=paint
-            else:
-                if mn.startswith('Paint'): o.data.materials[i]=PAINTS[kind]
-            if mn=='Interior 3 Carmine': o.data.materials[i]=trim
-            if mn=='Headlight': o.data.materials[i]=HEAD
-            if mn=='Brakelight': o.data.materials[i]=TAIL
-            if mn=='Brake' : o.data.materials[i]=CAL
-            if mn=='Glass': o.data.materials[i]=GLASS
-    return root,obs
-HEAD=mat('Head',(1,1,1),.2,emit=(.85,.93,1),es=14); TAIL=mat('Tail',(.6,.02,.01),.2,emit=(1,.06,.015),es=22); CAL=mat('Cal',(.5,.02,.02),.3)
-GLASS=mat('GlassTint',(.006,.008,.01),.02,0,coat=1)
-PAINTS={'white':mat('PW',(.75,.76,.78),.25,0,coat=1),'silver':mat('PS',(.35,.37,.4),.25,.8,coat=1)}
-hero,obs=load_car('hero')
-bpy.context.view_layer.update()
-def wheels(obs):
-    for o in obs:
-        if o.type=='EMPTY' and o.name.startswith('Wheel'):
-            wm=o.matrix_world.translation.copy()
-            piv=bpy.data.objects.new('Spin_'+o.name,None);link(piv)
-            r=o
-            while r.parent and not r.name.startswith('CAR_'): r=r.parent
-            piv.parent=r;piv.matrix_world=Matrix.Translation(wm)
-            pads=[c for c in o.children if 'BrakePad' in c.name]
-            mw={c:c.matrix_world.copy() for c in o.children}
-            if DBG: print('WHEEL',o.name,[round(math.degrees(a),1) for a in o.matrix_world.to_euler()],wm)
-            # straighten steering: strip yaw
-            R=o.matrix_world.to_3x3().normalized();ax=R@Vector((1,0,0));yaw=math.atan2(ax.y,ax.x)
-            if yaw>math.pi/2: yaw-=math.pi
-            if yaw<-math.pi/2: yaw+=math.pi
-            fix=Matrix.Translation(wm)@Matrix.Rotation(-yaw,4,'Z')@Matrix.Translation(-wm)
-            for c in list(o.children):
-                c.parent=r if c in pads else piv
-                bpy.context.view_layer.update();c.matrix_world=fix@mw[c]
-            for f in (0,700):
-                piv.rotation_euler=(V*f/FPS/.38,0,0);piv.keyframe_insert('rotation_euler',frame=f)
-            lin(piv)
 def lin(o):
     for l in o.animation_data.action.layers:
         for st in l.strips:
             for cb in st.channelbags:
                 for fc in cb.fcurves:
                     for k in fc.keyframe_points:k.interpolation='LINEAR'
-DBG=True
-wheels(obs)
-# body kit: wing, splitter, skirts, diffuser, plate
-def rbox(name,lst,m,bev=.012):
-    o=boxes(name,lst,m,hero);md=o.modifiers.new('b','BEVEL');md.width=bev;md.segments=2;return o
-wing=extrude('Wing',[(0,0)],0,1,paint,hero);bpy.data.objects.remove(wing)
-prof=[(-.17,.0),(-.10,.035),(0,.045),(.10,.055),(.17,.085),(.17,.075),(.08,.03),(0,.012),(-.10,.0)]
-vs=[];fs=[];xs=[-.9,-.6,-.3,0,.3,.6,.9];n=len(prof)
-for x in xs:
-    for y,z in prof: vs.append((x,1.66+y,1.13+z))
-for i in range(len(xs)-1):
-    for j in range(n): fs.append((i*n+j,i*n+(j+1)%n,(i+1)*n+(j+1)%n,(i+1)*n+j))
-fs+=[tuple(range(n)),tuple((len(xs)-1)*n+j for j in reversed(range(n)))]
-me=bpy.data.meshes.new('Wing');me.from_pydata(vs,[],fs);me.materials.append(paint)
-o=link(bpy.data.objects.new('Wing',me));o.parent=hero
-for p in me.polygons:p.use_smooth=len(p.vertices)==4
-rbox('WingEnds',[(s*.905,1.66,1.16,.016,.38,.15) for s in (-1,1)],paint,.006)
-rbox('WingPylon',[(s*.45,1.62,1.0,.022,.12,.30) for s in (-1,1)],trim,.006)
-rbox('Splitter',[(0,-2.2,.115,1.45,.34,.022)],trim)
-rbox('Diffuser',[(x,1.74,.2,.016,.26,.09) for x in (-.45,-.15,.15,.45)],trim,.004)
-rbox('Skirts',[(s*1.02,-.1,.13,.10,1.95,.03) for s in (-1,1)],trim)
-# ---------- traffic
-traffic=[]
-def dup(root,obs):
-    r2=link(bpy.data.objects.new(root.name+'_d',None));mp={root:r2}
-    for o in obs+[c for c in bpy.data.objects if c.name.startswith('Spin_') and c.parent==root]:
-        c=o.copy();c.animation_data_clear() if o.type=='MESH' else None;link(c);mp[o]=c
+HEAD=mat('Head',(1,1,1),.2,emit=(.85,.93,1),es=12);TAIL=mat('Tail',(.6,.02,.01),.2,emit=(1,.012,.004),es=4)
+GLASS=mat('GlassTint',(.006,.008,.01),.02,0,coat=1)
+PW=mat('PaintWhite',(.72,.73,.75),.25,0,coat=1);PG=mat('PaintGrey',(.14,.15,.17),.25,.6,coat=1)
+M3=os.environ.get('M3','/tmp/claude-0/s/607350849832/scratchpad/work/m3b.blend')
+with bpy.data.libraries.load(M3) as (src,dst): dst.objects=[n for n in src.objects if n.startswith('M3')]
+proto=[o for o in dst.objects if o]
+def mk(kind,pm):
+    root=link(bpy.data.objects.new('CAR_'+kind,None));mp={}
+    for o in proto:
+        n=o.name.split('.')[0]
+        if 'Hoodclear' in n: continue
+        c=o.copy();link(c);mp[o]=c
+        if o.type=='EMPTY':
+            c.parent=root;R=o['r']
+            for f in (0,700): c.rotation_euler=(V*f/FPS/R,0,0);c.keyframe_insert('rotation_euler',frame=f)
+            lin(c)
+        else:
+            sl=c.material_slots[0];mn=o.data.materials[0].name
+            t=pm if mn.startswith(('Merged_mat','Hoodpaint')) else PLATE if mn.startswith('Steeringwheelgloss1Mtl_3') or mn.startswith('Steeringwheelgloss1Mtl_4') else GLASS if mn.startswith(('Window1','Rearleftdoorwindow','Taillightglass21Mtl_0')) else HEAD if mn.split('.')[0] in LIGHTS else TAIL if mn.split('.')[0] in TAILS else None
+            if t: sl.link='OBJECT';sl.material=t
     for o,c in mp.items():
-        if c is not r2 and o.parent in mp: c.parent=mp[o.parent]
-    return r2
-w,wo=load_car('white');bpy.context.view_layer.update();wheels(wo)
-s_,so=load_car('silver');bpy.context.view_layer.update();wheels(so)
-cars=[(w,3.95),(s_,4.0),(dup(w,wo),7.6),(dup(s_,so),7.5),(dup(w,wo),-4.2)]
+        if o.type!='EMPTY': c.parent=mp.get(o.parent,root)
+    return root
+LIGHTS=('Drl21Mtl',);TAILS=('M3TailLED','Steeringwheelcarbon11Mtl_11')
+PLATE=mat('Plate',(.62,.62,.62),.4)
+hero=mk('hero',paint)
+for nm,loc,rot in(('PlateTextR',(-.002,2.273,.80),(77,0,180)),('PlateTextF',(-.186,-2.3555,.30),(90,0,-6))):
+    tcu=bpy.data.curves.new(nm,'FONT');tcu.body='M3';tcu.size=.12;tcu.align_x='CENTER';tcu.align_y='CENTER';tcu.offset=.002;tcu.materials.append(trim)
+    to=link(bpy.data.objects.new(nm,tcu));to.location=loc;to.rotation_euler=[math.radians(a) for a in rot];to.parent=hero
+cars=[(mk('t0',PW),3.95),(mk('t1',PG),4.0),(mk('t2',PG),7.6),(mk('t3',PW),7.5),(mk('t4',PW),-4.2)]
 # shots (frames)
 CUT_A,CUT_B,CUT_C,END=156,276,492,636
 def key(o,path,v,f): setattr(o,path,v);o.keyframe_insert(path,frame=f)
@@ -274,7 +220,9 @@ if CLAY:
         n=o.name.split('.')[0]
         c=next((v for k_,v in fixd.items() if n.startswith(k_)),None)
         if c is None:
-            if 'Glass' in n or 'Wind' in n: c=pal[1]
+            if 'indow' in n: c=pal[1]
+            elif 'Hoodpaint' in n or 'eadlightglass' in n: c=(.5,.24,.34)
+            elif 'Merged' in n: c=pal[0]
             elif any(q in n for q in ('Hood','Panels','Pillars','Color1','Color2','Wing')): c=pal[0] if 'Hood' not in n else (.5,.24,.34)
             else: c=random.Random(n).choice(pal)
         o.color=(*c,1)
@@ -291,7 +239,7 @@ if not CLAY: S.view_settings.look='AgX - Medium High Contrast';S.view_settings.e
 S.render.image_settings.file_format='PNG';S.render.image_settings.compression=30
 if len(A)>7: S.render.threads_mode='FIXED';S.render.threads=int(A[7])
 if OUT.endswith('.blend'):
-    bpy.ops.file.pack_all();S.frame_end=635;S.render.filepath='//render/';S.render.threads_mode='AUTO';S.frame_set(200);bpy.ops.wm.save_as_mainfile(filepath=OUT,compress=True);sys.exit(0)
+    bpy.ops.outliner.orphans_purge(do_recursive=True);bpy.ops.file.pack_all();S.frame_end=635;S.render.filepath='//render/';S.render.threads_mode='AUTO';S.frame_set(200);bpy.ops.wm.save_as_mainfile(filepath=OUT,compress=True);sys.exit(0)
 for f in range(F0,F1,STEP):
     p=f'{OUT}/{f:04d}.png'
     if os.path.exists(p) and os.path.getsize(p)>1000: continue
