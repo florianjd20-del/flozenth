@@ -180,6 +180,19 @@ for f in range(0,701):
     if f and q.dot(pq)<0: q.negate()
     pq=q;cam.rotation_quaternion=q;cam.keyframe_insert('location',frame=f);cam.keyframe_insert('rotation_quaternion',frame=f)
 lin(cam)
+CL=os.environ.get('CLOSE')
+if CL:
+    SH={'1':((2.75,-3.3,.42),(2.55,-2.3,.50),(.85,-1.62,.42),(.85,-1.45,.42),50,300),
+        '2':((1.55,-4.5,.70),(1.05,-4.25,.78),(.42,-2.2,.58),(.30,-2.2,.60),50,420),
+        '3':((2.0,4.2,1.05),(1.5,4.35,.98),(.42,2.2,.76),(.30,2.2,.78),50,560)}[CL]
+    p0,p1,t0,t1,cd.lens,F=SH;cd.lens=SH[4]
+    cam.animation_data_clear()
+    for f in range(F-2,F+50):
+        u=(f-F)/45;p=Vector(p0).lerp(Vector(p1),u);t=Vector(t0).lerp(Vector(t1),u);cam.location=p;cam.rotation_quaternion=(t-p).to_track_quat('-Z','Y')
+        cam.keyframe_insert('location',frame=f);cam.keyframe_insert('rotation_quaternion',frame=f)
+    lin(cam)
+    for c_,_ in cars:
+        for o in [c_]+list(c_.children_recursive): o.hide_render=True
 # ---------- world
 wd=bpy.data.worlds.new('w');S.world=wd;wd.use_nodes=True;wd.cycles.sampling_method='MANUAL';wd.cycles.sample_map_resolution=256;nt=wd.node_tree;bg=next(n for n in nt.nodes if n.type=='BACKGROUND')
 if CLAY: bg.inputs[0].default_value=(.045,.045,.045,1)

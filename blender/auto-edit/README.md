@@ -1,14 +1,14 @@
 # Auto-Edit BMW M3 (Blender 5.3)
 
-Hochkant-Video 9:16, 24 fps, 26,5 s: Viewport-Look, dann fertiger Render auf nasser Straße.
+Hochkant-Video 9:16, 24 fps, 31 s: Viewport-Look, dann fertiger Render auf nasser Straße.
 
 - `auto-edit.blend`: fertige Szene, Texturen sind eingepackt. Kamera, Auto und Verkehr sind animiert (Bilder 0-635).
 - `scene.py`: baut die ganze Szene per Skript. Aufruf: `blender -b -P scene.py -- final 156 636 1 AUSGABEORDNER 540 12` (`clay` statt `final` ergibt den bunten Viewport-Look). Die Umgebungsvariable `M3` gibt den Pfad zum vorbereiteten Automodell an.
 - `m3_vorbereiten_1.py`, `m3_vorbereiten_2.py`: trennen die Räder ab, reparieren die Scheiben und machen die Rücklichter leuchtend.
 - `sound.py`: eigener Beat plus Motorgeräusch.
-- `schnitt.sh`: Übergang, Farblook und Ton mit ffmpeg. Die Pfade darin sind die der Bau-Umgebung.
+- `edit.py`: fertiger Schnitt auf den Beat (Übergänge, Zooms, Farblook, Ton). Erwartet die Bildordner `clay`, `final`, `c1`, `c2`, `c3` neben sich.
 
-Schnitte: Bild 156 (Übergang zum Render), 276 (Frontansicht), 492 (Heck).
+Nahaufnahmen: `CLOSE=1` (Felge, Bilder 300-345), `CLOSE=2` (Scheinwerfer, 420-465), `CLOSE=3` (Rücklicht, 560-605) vor den Aufruf von `scene.py` setzen.
 
 ## Quellen
 

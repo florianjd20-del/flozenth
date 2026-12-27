@@ -1,5 +1,6 @@
 import numpy as np,wave
-sr=44100;D=636/24;N=int(sr*D);T=np.arange(N)/sr;rng=np.random.default_rng(1)
+sr=44100;D=747/24;N=int(sr*D);T=np.arange(N)/sr;rng=np.random.default_rng(1)
+CUTS=[8,12,24,28,36,40]
 drop=162/24;bpm=128;b=60/bpm
 def filt(x,lo=0,hi=1e9,k=1):
     X=np.fft.rfft(x);f=np.fft.rfftfreq(len(x),1/sr);X*=1/(1+(f/hi)**4)*(1 if lo==0 else 1/(1+(lo/np.maximum(f,1e-3))**4));return np.fft.irfft(X,len(x))
@@ -38,8 +39,11 @@ rpm=95+22*np.sin(T*.5)+30*np.clip((T-drop)/4,0,1);ph=2*np.pi*np.cumsum(rpm)/sr
 eng=filt(np.tanh(1.5*(np.sin(ph)+.6*np.sin(2*ph)+.35*np.sin(3.02*ph)+.3*np.sin(.5*ph))),50,900)
 road=filt(rng.normal(size=N),500,5000)*(1+.35*np.sin(T*1.7))
 amb=(eng*.11+road*.05)*np.where(T<drop,.35,1)
+for cb in CUTS:
+    k=int((drop+cb*b)*sr);n=int(.4*sr);w=filt(rng.normal(size=n),700,6000)*np.concatenate([np.linspace(0,1,int(n*.75))**2,np.linspace(1,0,n-int(n*.75))]);a=k-int(n*.75)
+    if a+n<N: x[a:a+n]+=w*.3;amb[a:a+n]+=w*.06
 fade=np.minimum(1,np.minimum(T/.15,(D-T)/.6))
 def save(n,y):
     y=np.tanh(y*1.1)*fade;y=y/np.abs(y).max()*.89;s=np.stack([y,np.roll(y,int(.0004*sr))],1)
     w=wave.open(n,'wb');w.setnchannels(2);w.setsampwidth(2);w.setframerate(sr);w.writeframes((s*32767).astype('<i2').tobytes())
-save('mix.wav',x*.8+amb);save('amb.wav',amb*3)
+save('emix.wav',x*.8+amb);save('eamb.wav',amb*3)
