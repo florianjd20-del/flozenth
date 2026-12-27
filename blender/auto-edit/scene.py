@@ -146,8 +146,26 @@ def mk(kind,pm):
     return root
 LIGHTS=('Drl21Mtl',);TAILS=('M3TailLED','Steeringwheelcarbon11Mtl_11')
 PLATE=mat('Plate',(.62,.62,.62),.4)
-hero=mk('hero',paint)
-for nm,loc,rot in(('PlateTextR',(-.002,2.273,.80),(77,0,180)),('PlateTextF',(-.186,-2.3555,.30),(90,0,-6))):
+HERO=os.environ.get('HERO','m3')
+def mkLF():
+    LF=os.environ.get('LAFERRARI','/tmp/claude-0/s/607350849832/scratchpad/work/lf/lf.blend')
+    with bpy.data.libraries.load(LF) as (src,dst): dst.objects=[n for n in src.objects if n.startswith('LF')]
+    root=link(bpy.data.objects.new('CAR_hero',None))
+    rosso=mat('PaintRosso',(.50,.006,.008),.2,.15,coat=1);blk=mat('LFBlack',(.008,.008,.009),.45)
+    TL2=mat('LFTail',(.6,.02,.01),.2,emit=(1,.03,.012),es=16)
+    T={'LFB12':rosso,'LFB80':HEAD,'LFB84':HEAD,'LFB66':TL2,'LFB62':TL2,'LFB40':TAIL,'LFB16':TAIL,'LFB8':blk,'LFB58':GLASS,'LFB56':GLASS}
+    for o in dst.objects:
+        link(o);t=T.get(o.name.split('_')[0])
+        if t: o.material_slots[0].link='OBJECT';o.material_slots[0].material=t
+        if o.type=='EMPTY':
+            o.parent=root
+            for f in (0,700): o.rotation_euler=(VW*f/FPS/o['r'],0,0);o.keyframe_insert('rotation_euler',frame=f)
+            lin(o)
+        elif not o.parent: o.parent=root
+    return root
+hero=mkLF() if HERO=='laferrari' else mk('hero',paint)
+if HERO=='m3':
+  for nm,loc,rot in(('PlateTextR',(-.002,2.273,.80),(77,0,180)),('PlateTextF',(-.186,-2.3555,.30),(90,0,-6))):
     tcu=bpy.data.curves.new(nm,'FONT');tcu.body='M3';tcu.size=.12;tcu.align_x='CENTER';tcu.align_y='CENTER';tcu.offset=.002;tcu.materials.append(trim)
     to=link(bpy.data.objects.new(nm,tcu));to.location=loc;to.rotation_euler=[math.radians(a) for a in rot];to.parent=hero
 def key(o,path,v,f): setattr(o,path,v);o.keyframe_insert(path,frame=f)
@@ -185,7 +203,7 @@ def campos(f):
         t=f/102;bx=1.5;a=-2;rr=mix(8.9,7.8,t);tx=1.05;ty=-.1;h=1.08
     else:
         t=f/150;bx=.2;a=mix(-148,-146,t);rr=mix(6.25,6.6,ss(t));tx=.1;ty=.35;h=1.2
-    a=math.radians(a);return Vector((bx+rr*math.sin(a),-rr*math.cos(a),h+bob)),Vector((tx,ty,1.22+bob*.5))
+    a=math.radians(a);return Vector((bx+rr*math.sin(a),-rr*math.cos(a),h+bob)),Vector((tx,ty,(1.10 if HERO=='laferrari' else 1.22)+bob*.5))
 pq=None
 for f in range(-5,NF+6):
     p,t=campos(f);cam.location=p;cam.rotation_mode='QUATERNION';q=(t-p).to_track_quat('-Z','Y')
@@ -232,7 +250,9 @@ if CLAY:
         n=o.name.split('.')[0]
         c=next((v for k_,v in fixd.items() if n.startswith(k_)),None)
         if c is None:
-            if 'indow' in n: c=pal[1]
+            if n.startswith('LF'):
+                k=n.split('_')[0];c=pal[0] if k=='LFB12' else pal[1] if k in('LFB58','LFB56','LFB80','LFB38') else (.3,.46,.36) if k in('LFB10','LFB8','LFB14') else (.27,.36,.5) if 'rim' in n else random.Random(n).choice(pal)
+            elif 'indow' in n: c=pal[1]
             elif 'Hoodpaint' in n or 'eadlightglass' in n: c=(.5,.24,.34)
             elif 'Merged' in n: c=pal[0]
             elif any(q in n for q in ('Hood','Panels','Pillars','Color1','Color2','Wing')): c=pal[0] if 'Hood' not in n else (.5,.24,.34)
