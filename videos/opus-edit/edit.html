@@ -1,0 +1,95 @@
+<!doctype html><meta charset=utf8><style>
+@font-face{font-family:Big;src:url(FONTS/anybody.woff2)}@font-face{font-family:Mono;src:url(FONTS/mono.woff2)}
+body{margin:0;background:#000}</style><canvas id=c width=1080 height=1920></canvas><script>
+const W=1080,H=1920,FPS=60,TOTAL=1440,c=document.getElementById('c'),x=c.getContext('2d');
+const INK='#14110f',CORAL='#f0633a',IVORY='#f6efe2';
+const cl=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),mix=(a,b,k)=>a+(b-a)*k;
+const pr=(t,a,b)=>cl((t-a)/(b-a)),io=k=>k<.5?8*k**4:1-(-2*k+2)**4/2,out=k=>1-(1-k)**4,inn=k=>k**4;
+const spring=u=>u<=0?0:1-Math.exp(-9*u)*Math.cos(13*u);
+const mr=(a,b,k)=>a.map((v,i)=>mix(v,b[i],k)),FULL=[0,0,W,H];
+const hex=h=>[1,3,5].map(i=>parseInt(h.substr(i,2),16));
+const mc=(a,b,k)=>`rgb(${hex(a).map((v,i)=>Math.round(mix(v,hex(b)[i],k)))})`;
+function rect(r,f){x.fillStyle=f;x.fillRect(...r)}
+function clip(r,fn){x.save();x.beginPath();x.rect(...r);x.clip();fn();x.restore()}
+// stretch text so its ink exactly fills a box
+function fit(s,X,Y,w,h,f){if(w<1||h<1)return;x.save();x.font='400px Big';x.textAlign='left';const m=x.measureText(s),
+ a=m.actualBoundingBoxLeft,b=m.actualBoundingBoxRight,u=m.actualBoundingBoxAscent,d=m.actualBoundingBoxDescent;
+ x.translate(X,Y);x.scale(w/(a+b),h/(u+d));x.fillStyle=f;x.fillText(s,a,u);x.restore()}
+function big(s,X,Y,size,f,a=1){x.save();x.globalAlpha=a;x.font=size+'px Big';x.fillStyle=f;x.fillText(s,X,Y);x.restore()}
+function mono(s,X,Y,size,f,a=1,al='left'){x.save();x.globalAlpha=a;x.font=size+'px Mono';x.textAlign=al;x.fillStyle=f;x.fillText(s,X,Y);x.restore()}
+const TX=110,TY=900,CW=60,LH=140,cur=(col,row)=>[TX+col*CW+4,TY+row*LH-88,54,112];
+function blink(t){return .5+.5*Math.tanh(6*Math.cos(t*2*Math.PI))}
+function typed(lines,n){let r=0,col=0;for(const[i,l]of lines.entries()){const k=cl(n,0,l.length);if(n>=0){mono(l.slice(0,k),TX,TY+i*LH,100,IVORY);r=i;col=k}n-=l.length+1;if(n<0)break}return[col,r]}
+
+function intro(t){ rect(FULL,INK);
+ const L=['make an edit','about yourself'];let n=t<.6?0:Math.min(27,Math.floor((t-.6)/.07+1e-6)+1);
+ const up=io(pr(t,2.8,3.15));let r;
+ x.save();x.translate(0,-300*up);x.globalAlpha=1;let[a,b]=typed(L,n);x.restore();
+ if(up>0){rect([0,TY-430,W,310],`rgba(20,17,15,${.6*up})`);}
+ if(t<2.8)r=cur(a,b);else{const k=t<3.2?0:Math.min(3,Math.floor((t-3.2)/.1+1e-6)+1);mono('ok.'.slice(0,k),TX,TY,100,CORAL);r=mr(cur(14,1),cur(k,0),up);}
+ const typing=t>.55&&t<2.7||t>2.8; const g=inn(pr(t,3.55,4.0));r=mr(r,FULL,g);
+ x.save();x.globalAlpha=typing?1:blink(t);rect(r,CORAL);x.restore();
+}
+// kinetic title: column widths and row split change on each beat
+const COLS=[[1,1,1,1],[2.3,.8,.8,.8],[.8,2.3,.8,.8],[.8,.8,2.3,.8],[.8,.8,.8,2.3],[1,1,1,1],[1.6,.6,1.6,.6],[1,1,1,1],[1,1,1,1]],
+ SPL=[.5,.62,.4,.62,.36,.3,.66,.5,.5];
+function title(t,R){ rect(R,CORAL);clip(R,()=>{
+ const b=cl((t-4)/.5,0,7.99),i=Math.floor(b),k=out(cl((b-i)*1.25)),w=COLS[i].map((v,j)=>mix(v,COLS[i+1][j],k)),sp=mix(SPL[i],SPL[i+1],k);
+ const s=R[2]/W,sy=R[3]/H,px=50*s,py=120*sy,gx=18*s,mid=90*sy,iw=R[2]-2*px-3*gx,ih=R[3]-2*py-mid,sum=w.reduce((a,b)=>a+b);
+ let X=R[0]+px,h1=ih*sp;const Y=R[1]+py;
+ [...'OPUS'].forEach((ch,j)=>{const ww=iw*w[j]/sum,e=spring(t-3.95-j*.125);if(e>.02)fit(ch,X,Y+h1*(1-e),ww,h1*e,INK);X+=ww+gx});
+ const e=spring(t-4.5);if(e>.02)fit('5.6',R[0]+px,Y+h1+mid,R[2]-2*px,(ih-h1)*e,IVORY);
+ const y=Y+h1+mid/2+13*sy;mono("hi. that's me.",R[0]+px,y,40*s,INK,pr(t,5,5.3)*(1-pr(t,7.4,7.6)));
+ })}
+// one million pixels, one per token
+const SQ=[40,480,1000,1000],pc=document.createElement('canvas');pc.width=pc.height=1000;const px=pc.getContext('2d'),im=px.createImageData(1000,1000),tone=new Float32Array(1e6);
+{let s=56,rnd=()=>(s=(s*1664525+1013904223)>>>0)/2**32,i=0;while(i<1e6){const n=2+rnd()*11|0,v=.35+.65*rnd(),y=i/1000|0;for(let j=0;j<n&&i<1e6;j++)tone[i++]=v;if(i<1e6)tone[i++]=.05}}
+function count(t){return Math.round(1e6*io(pr(t,8.15,10.25)))}
+function pixels(t){const n=count(t),d=im.data,base=1-out(pr(t,7.95,8.4)),A=hex(CORAL),B=hex(IVORY),I=[46,26,20];
+ for(let i=0,p=0;i<1e6;i++,p+=4){let r=I[0],g=I[1],b=I[2];
+  if(i<n){const X=(i%1000)-500,Y=(i/1000|0)-500,dd=Math.sqrt(X*X+Y*Y),q=.5+.5*Math.sin(dd*.019-t*2*Math.PI+Math.sin(Math.atan2(Y,X)*3+t)*1.1);
+   const near=Math.exp(-(n-i)/60000)*(n<1e6?1:0),m=cl(q*q*q*.95+near),v=tone[i]*(.35+.65*q)+near*.4;
+   r=mix(I[0],mix(A[0],B[0],m),v);g=mix(I[1],mix(A[1],B[1],m),v);b=mix(I[2],mix(A[2],B[2],m),v)}
+  d[p]=mix(r,A[0],base);d[p+1]=mix(g,A[1],base);d[p+2]=mix(b,A[2],base);d[p+3]=255}
+ px.putImageData(im,0,0)}
+function million(t){ pixels(t);const a=pr(t,8.05,8.35)*(1-pr(t,11.4,11.65)),s=count(t).toLocaleString('en-US');
+ x.save();x.globalAlpha=a;x.font='168px Big';x.textAlign='center';x.fillStyle=IVORY;
+ // fixed digit cells so the counter does not jitter
+ let X=1040;for(const ch of [...s].reverse()){const w=ch==','?62:125;x.fillText(ch,X-w/2,400);X-=w}x.restore();
+ big('tokens of context',40,1590,82,CORAL,a*pr(t,8.4,8.7));mono('1 pixel = 1 token. count them.',42,1665,44,IVORY,a*pr(t,9.5,9.8));}
+const NAMES=['low','medium','high','xhigh','max'],HT=[110,250,430,650,900],BY=1480;
+function bars(t){ if(t<12.3)pixels(t);const sp=io(pr(t,11.55,11.95)),dn=io(pr(t,11.85,12.4)),z=io(pr(t,15.45,16));
+ for(let i=0;i<5;i++){const X=mix(40+i*200,40+i*206,sp),w=mix(200,176,sp),g=spring(t-12.5-i*.5),br=1+.035*Math.sin(t*2*Math.PI+i*.9)*pr(t,13,15);
+  const h=mix(mix(1000,26,dn),HT[i]*br,cl(g,0,1.3)*(t>12.4)),yb=BY,r=[X,yb-h,w,h],f=i==4?IVORY:mc('#6b3120',CORAL,i/3);
+  if(i==4&&z>0)continue; const y0=yb-h;
+  if(t<12.3){x.drawImage(pc,i*200,0,200,1000,X,y0,w,h);x.save();x.globalAlpha=dn;rect(r,f);x.restore()}else rect(r,f);
+  mono(NAMES[i],X+w/2,BY+62,40,IVORY,pr(t,12.45+i*.5,12.7+i*.5)*(1-pr(t,15.4,15.6)),'center')}
+ const o=1-pr(t,15.4,15.6);
+ big('i think before',40,290,112,IVORY,pr(t,12.2,12.5)*o);big('i answer.',40,410,112,IVORY,pr(t,12.35,12.65)*o);
+ if(t>13.9)mono("there's no off switch.",44,500,50,CORAL,pr(t,14,14.3)*o);
+ if(z>0){rect(mr([40+4*206,BY-900,176,900],FULL,z),IVORY)}}
+const SRC=(window.SOURCE||'').split('\n').filter(l=>l.trim());
+const SAY=[['no footage.',16.1],['no stock clips.',17],['just code.',18],['even the beat.',19]];
+function code(t,R,cc){ clip(R,()=>{rect(R,cc);const a=pr(t,16,16.4)*(1-pr(t,19.7,19.9));
+ x.save();x.translate(540,960);x.rotate(-.1);const off=(t-16)*330;
+ SRC.forEach((l,i)=>{const y=-1250+i*56+((-off)%1);const Y=y-off+300;if(Y>-1250&&Y<1250){const hot=(i%7==3);mono(l.slice(0,70),-640,Y,38,hot?CORAL:INK,a*(hot?.9:.38))}});
+ x.restore(); x.save();x.globalAlpha=a;x.translate(540,960);x.rotate(-.1);x.fillStyle=IVORY;x.fillRect(-900,-215,1800,430);x.restore();
+ x.save();x.translate(540,960);x.rotate(-.1);x.beginPath();x.rect(-900,-215,1800,430);x.clip();
+ SAY.forEach(([s,t0],i)=>{const e=out(pr(t,t0,t0+.35)),nx=i<3?SAY[i+1][1]:99,q=io(pr(t,nx-.12,nx+.2));if(e<=0||q>=1)return;
+  x.font='100px Big';const sz=Math.min(190,100*930/x.measureText(s).width);big(s,-465,60+330*(1-e)-400*q-(i==3?50:0),sz,INK,a)});
+ if(t>19){const e=window.ENV||[],n=93,j=Math.floor(t*120);x.fillStyle=CORAL;for(let k=0;k<n;k++){const v=(e[j-(n-1-k)]||0)*120*out(pr(t,19.05,19.4))*a;x.fillRect(-465+k*10,120-v/2,6,Math.max(2,v))}}
+ x.restore();})}
+function end(t){ rect(FULL,INK);let n=t<20.8?0:Math.min(10,Math.floor((t-20.8)/.08+1e-6)+1);if(t>=23.05)n=Math.max(0,9-Math.floor((t-23.05)/.045+1e-6));
+ mono('your turn.'.slice(0,n),TX,TY,100,IVORY);mono('claude opus 5.6',TX+3,TY+110,46,CORAL,pr(t,21.8,22.2)*(1-pr(t,22.9,23.15)));
+ const k=io(pr(t,19.6,20.2));
+ if(k<1)code(t,mr(FULL,cur(0,0),k),mc(IVORY,CORAL,pr(t,19.85,20.2)));
+ else{x.save();x.globalAlpha=(t>20.7&&t<21.7||t>23&&t<23.6)?1:blink(t);rect(cur(n,0),CORAL);x.restore()}}
+window.draw=f=>{const t=f/FPS;x.globalAlpha=1;
+ if(t<4)intro(t);
+ else if(t<11.55){rect(FULL,INK);const k=io(pr(t,7.45,8));if(t<8)title(t,mr(FULL,SQ,k));else{million(t);x.drawImage(pc,40,480);
+   if(t<8.3){x.save();x.globalAlpha=1-pr(t,8,8.3);title(t,SQ);x.restore()}}}
+ else if(t<16){rect(FULL,INK);if(t<11.65)million(t);bars(t)}
+ else if(t<19.6)code(t,FULL,IVORY);
+ else end(t);
+ return c.toDataURL('image/jpeg',.96)};
+</script>
