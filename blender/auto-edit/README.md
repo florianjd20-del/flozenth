@@ -1,14 +1,20 @@
-# Auto-Edit BMW M3 (Blender 5.3)
+# M3-Edit (Blender 5.3)
 
-Hochkant-Video 9:16, 24 fps, 31 s: Viewport-Look, dann fertiger Render auf nasser Straße.
+Hochkant-Video 9:16, 30 fps, 26,9 s, fünf Einstellungen mit harten Schnitten bei 3,4 / 6,9 / 11,9 / 21,9 s.
 
-- `auto-edit.blend`: fertige Szene, Texturen sind eingepackt. Kamera, Auto und Verkehr sind animiert (Bilder 0-635).
-- `scene.py`: baut die ganze Szene per Skript. Aufruf: `blender -b -P scene.py -- final 156 636 1 AUSGABEORDNER 540 12` (`clay` statt `final` ergibt den bunten Viewport-Look). Die Umgebungsvariable `M3` gibt den Pfad zum vorbereiteten Automodell an.
-- `m3_vorbereiten_1.py`, `m3_vorbereiten_2.py`: trennen die Räder ab, reparieren die Scheiben und machen die Rücklichter leuchtend.
-- `sound.py`: eigener Beat plus Motorgeräusch.
-- `edit.py`: fertiger Schnitt auf den Beat (Übergänge, Zooms, Farblook, Ton). Erwartet die Bildordner `clay`, `final`, `c1`, `c2`, `c3` neben sich.
+| Einstellung | `SHOT` | Modus | Bilder | Ordner |
+|---|---|---|---|---|
+| Front, Viewport-Look | `0` | `clay` | 0-101 | `k0` |
+| Überholen, Viewport-Look | `A` | `clay` | 31-135 | `kA` |
+| Überholen | `A` | `final` | 0-149 | `nA` |
+| Schwenk um die Front | `B` | `final` | 0-300 | `nB` |
+| Heck | `C` | `final` | 0-149 | `nC` |
 
-Nahaufnahmen: `CLOSE=1` (Felge, Bilder 300-345), `CLOSE=2` (Scheinwerfer, 420-465), `CLOSE=3` (Rücklicht, 560-605) vor den Aufruf von `scene.py` setzen.
+- `m3-ueberholen.blend`: fertige Szene der Einstellung `A`, Texturen eingepackt.
+- `scene.py`: baut jede Einstellung. Aufruf: `SHOT=B M3=/pfad/m3b.blend blender -b -P scene.py -- final 0 301 1 /pfad/nB 540 12`. Endet der Ausgabepfad auf `.blend`, wird die Szene gespeichert statt gerendert.
+- `m3_vorbereiten_1.py`, `m3_vorbereiten_2.py`: bereiten das Automodell vor (drehbare Räder, Scheiben, Rücklichter).
+- `sound.py`: eigener Beat und Fahrgeräusch.
+- `edit.py`, `gradelib.py`: Schnitt und Farblook.
 
 ## Quellen
 
