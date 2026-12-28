@@ -1,5 +1,7 @@
 # Auto-Edits: BMW M3 und LaFerrari (Blender 5.3)
 
+
+Neu: LaFerrari auf Schneepass und im Tunnel mit 60 fps, siehe `schneepass/`.
 Hochkant-Video 9:16, 30 fps, 26,9 s, fünf Einstellungen mit harten Schnitten bei 3,4 / 6,9 / 11,9 / 21,9 s.
 
 | Einstellung | `SHOT` | Modus | Bilder | Ordner |
