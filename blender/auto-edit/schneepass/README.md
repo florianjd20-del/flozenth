@@ -23,3 +23,5 @@ Hochkant-Video 1080×1920, 60 fps, 15,4 s. Erst der bunte Viewport-Look, ab 5,4 
 Geändert: Größe, Lackfarbe, Leuchten, Scheiben, drehbare Räder.
 
 Texturen von ambientCG (https://ambientcg.com), Lizenz CC0: Asphalt025C, Concrete042A, Concrete044A, Rock022, Rock028.
+
+Neue Fassung mit Schneesturm und Übergang: siehe `sturm/`.
