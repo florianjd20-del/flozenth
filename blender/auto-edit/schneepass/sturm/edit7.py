@@ -4,7 +4,7 @@ from concurrent.futures import ProcessPoolExecutor
 import post4,post6
 W0,W1=200,(230 if __import__('os').environ.get('WELLE') else 200)   # ohne WELLE=1: direkter Schnitt beim Drop
 #                                 # Welle: Bild 200 bis 230
-SEG=[('P',0,450),('V',0,175),('N',0,75),('H',13,125),('E',0,75),('T',16,150),('X',0,125),('S',6,75),('F',0,150),('A',0,175)]
+SEG=[('P',0,450),('V',0,175),('N',0,75),('H',13,125),('G',0,225),('X',0,125),('S',6,75),('F',0,150),('A',0,175)]
 L=[(s,b+i) for s,b,n in SEG for i in range(n)]
 def clay(f):
     a=cv2.resize(cv2.imread('v6/k/P/%04d.png'%f),(1080,1920),interpolation=cv2.INTER_CUBIC);return cv2.addWeighted(a,1.5,cv2.GaussianBlur(a,(0,0),1.4),-.5,0)

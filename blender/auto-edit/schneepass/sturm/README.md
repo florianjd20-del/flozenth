@@ -12,7 +12,7 @@ Quellen und Lizenzen: siehe `../README.md`.
 
 ## Lange Fassung (26 s)
 
-Fünf neue Einstellungen aus `scene7.py`: `V` Front im Sturm, `N` Hinterrad, `H` von oben, `X` Kamerafahrt im Tunnel, `A` Tunnelausfahrt und Ende.
+Sechs neue Einstellungen aus `scene7.py`: `V` Front im Sturm, `N` Hinterrad, `H` von oben, `X` Kamerafahrt im Tunnel, `A` Tunnelausfahrt und Ende, `G` Tunneleinfahrt mit der Kamera hinter dem Auto (ersetzt `E` und `T`).
 `render_lang.sh` rendert sie, `snd7.py` macht den Ton, `edit7.py` schneidet. `edit7.py` und `edit6.py` nutzen dieselben `sturm.py` und `post6.py`.
 `laferrari-tunnelausfahrt.blend`: Szene `A`, Texturen eingepackt.
 

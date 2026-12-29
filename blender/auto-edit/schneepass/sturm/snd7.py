@@ -40,7 +40,7 @@ road=filt(rng.normal(size=N),500,5000)*(1+.35*np.sin(T*1.7))
 amb=(eng*.11+road*.05)*np.where(T<drop,.35,1)
 def whoosh(t0,g,d=.9):
     n=int(d*sr);u=np.linspace(-1,1,n);w=filt(rng.normal(size=n),160,3000)*np.exp(-(u/.26)**2);a=max(0,int(t0*sr)-n//2);k=min(n,N-a);amb[a:a+k]+=w[:k]*.2*g
-whoosh(450/60,.7,.5);whoosh(625/60,.6,.4);whoosh(700/60,.7,.5);whoosh((825+22)/60,1.2);whoosh((1400+78)/60,1.4)             # Welle, Vorbeifahrt am Portal
+whoosh(450/60,.7,.5);whoosh(625/60,.6,.4);whoosh(700/60,.7,.5);whoosh((825+74)/60,1.2);whoosh((1400+78)/60,1.4)             # Welle, Vorbeifahrt am Portal
 wd=np.clip((T-206/60)/1.25,0,1)*np.where(T<825/60,1,np.where(T<900/60,.8,np.where(T<1400/60,0,np.clip((T-1455/60)/.5,.1,1))));wd=np.convolve(wd,np.ones(2205)/2205,'same')   # Sturm: Wind mit Boeen und Heulen
 bo=1+.35*np.sin(T*2.6+1)+.2*np.sin(T*6.1);w1=filt(rng.normal(size=N),180,1400);w2=filt(rng.normal(size=N),2500,8000)
 hl=np.sin(2*np.pi*np.cumsum(430+90*np.sin(T*1.7)+50*np.sin(T*3.9+1))/sr)*filt(rng.normal(size=N),0,9);hl/=np.abs(hl).max()

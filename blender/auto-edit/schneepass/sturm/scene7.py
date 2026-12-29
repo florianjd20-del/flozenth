@@ -52,7 +52,7 @@ class N:                                   # kleine Hilfe fuer Shader-Knoten
         return n.outputs[0]
     def bump(s,h,strength,dist):
         n=s.new('ShaderNodeBump');n.inputs['Strength'].default_value=strength;n.inputs['Distance'].default_value=dist;s.l(h,n.inputs['Height']);s.l(n.outputs[0],s.b.inputs['Normal'])
-SNOWY=SHOT in 'PEVHNA'; PASS=SHOT in 'PVHNA'   # V Front im Sturm, H von oben, N Hinterrad, X Tunnel-Umrundung, A Ausfahrt
+SNOWY=SHOT in 'PEVHNAG'; PASS=SHOT in 'PVHNAG'   # V Front im Sturm, H von oben, N Hinterrad, X Tunnel-Umrundung, A Ausfahrt, G Einfahrt hinter dem Auto
 # ---------- Materialien
 road=mat('Road');n=N(road)
 col=n.mix(1,n.img('Asphalt025C','Color',.42,False),(.62,.64,.70) if SNOWY else (.5,.52,.56),'MULTIPLY')
@@ -69,6 +69,8 @@ if SNOWY:
     vo=n.new('ShaderNodeTexVoronoi',feature='DISTANCE_TO_EDGE');vo.inputs['Scale'].default_value=1.5;wv=n.new('ShaderNodeVectorMath',operation='ADD');n.l(n.coord((1,.55,1)),wv.inputs[0]);n.l(n.math('MULTIPLY',n.noise(1.3,3),.22),wv.inputs[1]);n.l(wv.outputs[0],vo.inputs['Vector'])
     crk=n.math('MULTIPLY',n.rmp(vo.outputs[0],.0,1,.012,0),n.rmp(n.noise(.6,3),.42,0,.6,1));fro=n.rmp(n.noise(.9,8,(1,.16,1),.72),.41,0,.60,1)
     fro=n.math('MAXIMUM',n.math('MULTIPLY',fro,.9),n.math('MULTIPLY',crk,.45));icol=n.mix(fro,(.055,.085,.115),(.70,.79,.88));irgh=n.mix(fro,(.045,.045,.045),(.42,.42,.42))
+    if SHOT=='G':                            # Schnee und Eis enden im Tunnel, dann nasser Boden
+        inn=n.rmp(sx.outputs[1],-45,0,3,1);im_=n.math('MULTIPLY',im_,inn);c0=n.mix(1,n.img('Asphalt025C','Color',.42,False),(.5,.52,.56),'MULTIPLY');col=n.mix(inn,c0,col);r=n.mix(inn,n.math('ADD',n.math('MULTIPLY',fine,.18),n.rmp(patch,.40,.015,.64,.26)),r)
     col=n.mix(im_,col,icol);r=n.mix(im_,r,irgh)
 else: r=n.math('ADD',n.math('MULTIPLY',fine,.18),n.rmp(patch,.40,.015,.64,.26))      # nasser Tunnelboden
 n.l(col,n.b.inputs['Base Color']);n.l(r,n.b.inputs['Roughness']);n.bump(n.img('Asphalt025C','Displacement',.42),.35 if SNOWY else .10,.012)
@@ -90,7 +92,7 @@ def nebel(m,D,col,mx):                    # Dunst nach Entfernung, nur fuer die 
     lp=q('LightPath');d=q('Math');d.operation='MULTIPLY';nt.links.new(c.outputs[0],d.inputs[0]);nt.links.new(lp.outputs['Is Camera Ray'],d.inputs[1]);e_=q('Math');e_.operation='MULTIPLY';e_.inputs[1].default_value=mx;nt.links.new(d.outputs[0],e_.inputs[0])
     em=q('Emission');em.inputs[0].default_value=(*col,1);mx_=q('MixShader');nt.links.new(e_.outputs[0],mx_.inputs[0]);nt.links.new(sh,mx_.inputs[1]);nt.links.new(em.outputs[0],mx_.inputs[2]);nt.links.new(mx_.outputs[0],out.inputs[0])
 if SNOWY:
-    for m_ in ((rock,) if SHOT=='A' else (rock,road,paintline)): nebel(m_,190 if PASS else 330,(.48,.56,.664) if PASS else (.81,.945,1.12),.995)
+    for m_ in ((rock,) if SHOT in 'AG' else (rock,road,paintline)): nebel(m_,190 if PASS else 330,(.48,.56,.664) if PASS else (.81,.945,1.12),.995)
 # ---------- Netze
 def mesh(name,vs,fs,m,smooth=False):
     me=bpy.data.meshes.new(name);me.from_pydata(vs,[],fs);me.materials.append(m);me.update()
@@ -144,7 +146,7 @@ def flakes(name,k,lo,hi,rad,low=0):
     if low: P[:,2]=np.abs(RNG.normal(0,low,k))+.01
     base=np.array([(1,0,0),(-1,0,0),(0,1,0),(0,-1,0),(0,0,1),(0,0,-1)],float);F=np.array([(0,2,4),(2,1,4),(1,3,4),(3,0,4),(2,0,5),(1,2,5),(3,1,5),(0,3,5)])
     r=RNG.uniform(.4,1,(k,1,1))**2*rad;v=(P[:,None]+base[None]*r).reshape(-1,3);f=(F[None]+np.arange(k)[:,None,None]*6).reshape(-1,3);return mesh(name,v.tolist(),f.tolist(),flake)
-if PASS:
+if PASS and SHOT!='G':
     Y0,Y1=-900,(0 if SHOT=='A' else 60)
     boxes('RoadP',[(0,(Y0+Y1)/2,-.1,10.4,Y1-Y0,.2)],road);lines(Y0,Y1,0,9);boxes('LineE2',[(4.32,(Y0+Y1)/2,.004,.10,Y1-Y0,.004)],paintline)
     xs=np.concatenate([5+np.cumsum(np.geomspace(.12,9,120))]);ys=np.concatenate([np.arange(Y1,-300,-.8),np.arange(-300,-620,-1.0),np.arange(-620,Y0,-3)])
@@ -175,6 +177,24 @@ if SHOT=='E':
     for i,(vx,vy,vz) in enumerate(((-1.6,1.0,-1.5),(-2.4,.4,-1.1),(-1.0,1.5,-1.9))):
         o=flakes('Fl%d'%i,2600,(-6,0,-9),(28,34,17),(.022,.03,.018)[i])
         for f in(-5,400): o.location=(vx*f/FPS+2,vy*f/FPS-1,vz*f/FPS+2);o.keyframe_insert('location',frame=f)
+if SHOT=='G':
+    tunnel(-430,0);boxes('RoadE',[(0,80,-.1,10.8,160,.2)],road);lines(0,160,0,9);boxes('LineE2',[(4.32,80,.004,.10,160,.004)],paintline)
+    boxes('Portal',[(-6.12,.1,1.5,1.5,2.36,9.2),(6.12,.1,1.5,1.5,2.36,9.2),(0,.1,7.2,13.74,2.4,2.2),(0,.1,8.45,14.3,2.7,.3)],port,.05)
+    for s in(-1,1): mesh('PortalE%d'%s,[(s*x,y,z) for y in(1.24,-1.1) for x,z in((5.5,4.6),(5.5,6.4),(3.75,6.4))],[(0,1,2),(3,5,4),(0,2,5,3)],port)
+    xs=np.concatenate([5+np.cumsum(np.geomspace(.12,9,120))]);ys=np.arange(150,-.3,-.6)
+    def hf(s):
+        def h(X,Y):
+            d=X-5.12;z=-.12+.95*np.clip(d/2.2,0,1)**.7*(.35+.9*fbm(Y*.25+s*50,d*.3,11))+(d>0)*fbm(X*.5+s*9,Y*.5,5,5)*.5*np.clip(d/3,0,1)
+            w=np.clip((d-3)/70,0,1);z=z+w**1.35*(95 if s<0 else 60)*(fbm(X*.012+s*40,Y*.012,21,7,True)+.15)*(1+.004*d)+np.clip(d/12,0,1)*3.2*fbm(X*.12,Y*.12+s*7,33,5,True);return s*X,Y,z
+        return h
+    for s in(-1,1): grid('Terr%d'%s,xs,ys if s<0 else ys[::-1],hf(s),rock)
+    def hm(X,Y):                             # Berg, in den der Tunnel hineinfuehrt
+        rg=fbm(X*.06+2,Y*.06,71,7,True);rf=fbm(X*.35,Y*.35,81,6,True);ax=np.abs(X);back=np.clip((-Y-.3)/2.2,0,1);side=np.clip((ax-6.9)/3,0,1)
+        mt=8.2+(-Y).clip(0)*.95+rg*16*np.clip(-Y/14,0,1)+rf*2.0;wd_=np.clip((ax-6.4)/5,0,1)**.8*(5+rg*18+(ax-6.4).clip(0)*.6)*np.clip((5-Y)/6,0,1)
+        z=np.maximum(wd_+rf*1.2*np.clip((ax-6)/2,0,1)*np.clip((5-Y)/3,0,1)-.4,mt*back);z=np.where((ax<=5.45)&(Y>-.6),-.35,z);z=np.where((ax<6.8)&(Y>1.2),-.6,z)
+        return X+.35*(rf-.5)*side,Y+(1.6*(rf-.45)+4.0*(rg-.35))*np.clip((ax-7)/2,0,1)*np.clip(1-np.abs(Y+1.5)/9,0,1),z
+    grid('Berg',np.concatenate([np.arange(-70,-14,.7),np.arange(-14,14,.22),np.arange(14,70,.7)]),np.concatenate([np.arange(8,-24,-.22),np.arange(-24,-110,-.9)])[::-1],hm,rock,lambda c,v:(np.abs(c[:,0])<6.7)&(c[:,1]>-3.4)&(c[:,2]<8.2))
+    boxes('Pole',[(s*5.0,y,.6,.05,.05,1.2) for s in(-1,1) for y in range(12,160,25)],dark);boxes('PoleR',[(s*5.0,y,1.05,.056,.056,.16) for s in(-1,1) for y in range(12,160,25)],mat('PoleRed',(.45,.02,.02),.5))
 if SHOT in 'TSFX': tunnel(-430,60)
 if SHOT=='A': tunnel(0,150)
 # ---------- Auto
@@ -202,8 +222,8 @@ for o in dst.objects:
         for f in(-10,500): o.rotation_euler=(V*f/FPS/o['r'],0,0);o.keyframe_insert('rotation_euler',frame=f)
         lin(o)
     elif not o.parent: o.parent=hero
-NF={'P':456,'E':76,'T':166,'S':90,'F':150,'V':176,'H':151,'N':76,'X':126,'A':201}[SHOT]
-Ys={'P':-20,'E':26,'T':30,'S':20,'F':30,'V':-200,'H':-60,'N':-150,'X':30,'A':75}[SHOT]
+NF={'P':456,'E':76,'T':166,'S':90,'F':150,'V':176,'H':151,'N':76,'X':126,'A':201,'G':226}[SHOT]
+Ys={'P':-20,'E':26,'T':30,'S':20,'F':30,'V':-200,'H':-60,'N':-150,'X':30,'A':75,'G':68}[SHOT]
 for f in(-6,NF+6): key(rig,'location',(LANE,Ys-V*f/FPS,0),f)
 lin(rig)
 sm=lambda f,a,s:a*(math.sin(f/s)+.6*math.sin(f/s*2.3+1.1)+.35*math.sin(f/s*5.1+2.2))
@@ -220,7 +240,7 @@ for s in(-1,1):                             # Abblendlicht auf der Strasse
 # ---------- Kamera
 cd=bpy.data.cameras.new('cam');cam=link(bpy.data.objects.new('cam',cd));S.camera=cam;cd.sensor_width=36;cd.clip_end=6000;cd.clip_start=.03
 if SHOT!='E': cam.parent=rig
-cd.lens={'P':34,'E':27,'T':27,'S':23.5,'F':33,'V':33,'H':27,'N':38,'X':24,'A':30}[SHOT]
+cd.lens={'P':34,'E':27,'T':27,'S':23.5,'F':33,'V':33,'H':27,'N':38,'X':24,'A':30,'G':29}[SHOT]
 def campos(f):
     sh=Vector((sm(f+3,.006,11),0,sm(f+50,.005,9)));lk=Vector((sm(f+80,.010,13),0,sm(f+21,.009,10)));roll=math.radians(sm(f+5,.25,17))
     if SHOT=='P':
@@ -234,6 +254,8 @@ def campos(f):
     elif SHOT=='X': t=ss(f/126);an=mix(-.72,.78,t);p=Vector((3.35*math.cos(an)+.35,3.9*math.sin(an)+.1,mix(.42,.92,t)));q=Vector((.25,mix(-.95,.95,t),mix(.72,.80,t)));roll+=math.radians(mix(-4,3,t))
     elif SHOT=='A':
         w=V/FPS*sum(ss((k-95)/50) for k in range(0,max(0,f)));t=ss(f/90);p=Vector((mix(.7,-.1,t),mix(5.6,7.2,t)+w,mix(.62,.95,t)));q=Vector((mix(.1,0,t),-4,mix(1.25,1.45,t)));roll+=math.radians(mix(-4,0,t))
+    elif SHOT=='G':                          # hinter dem Auto bleiben und mit in den Tunnel fahren
+        t=ss(f/105);w=ss((f-85)/140);g=math.exp(-((f-78)/9)**2);p=Vector((mix(mix(.85,-.75,t),.15,w),mix(mix(6.3,5.7,t),7.0,w),mix(mix(.95,.72,t),1.0,w)));q=Vector((mix(-.25,0,t),-3,mix(1.45,1.35,w)));roll+=math.radians(mix(mix(-3.5,2.5,t),0,w));sh*=1.6-.6*w+g;lk*=1.5-.5*w+g
     elif SHOT=='S': t=f/100;p=Vector((6.75,mix(.25,-.35,t),1.0));q=Vector((0,mix(.25,-.35,t)+.02,1.28));lk*=.8
     else: t=ss(f/156);p=Vector((mix(1.5,-.95,t),mix(-6.2,-5.5,t),mix(.42,.60,t)));q=Vector((mix(.12,-.05,t),0,mix(1.02,.95,t)));roll+=math.radians(mix(-3,2,t))
     return p+sh,q+lk,roll
@@ -243,7 +265,7 @@ for f in range(-6,NF+7):
     if pq and q.dot(pq)<0: q.negate()
     pq=q;cam.rotation_quaternion=q;cam.keyframe_insert('location',frame=f);cam.keyframe_insert('rotation_quaternion',frame=f)
 lin(cam)
-if SHOT!='E' and not CLAY: cd.dof.use_dof=True;cd.dof.aperture_fstop=2.0;cd.dof.focus_distance={'P':4.6,'T':4.6,'S':5.8,'F':3.9,'V':3.9,'H':9.5,'N':2.7,'X':2.9,'A':5.2}[SHOT]
+if SHOT!='E' and not CLAY: cd.dof.use_dof=True;cd.dof.aperture_fstop=2.0;cd.dof.focus_distance={'P':4.6,'T':4.6,'S':5.8,'F':3.9,'V':3.9,'H':9.5,'N':2.7,'X':2.9,'A':5.2,'G':5.0}[SHOT]
 if os.environ.get('KAM'):
     import json;D_=[]
     for f in range(NF): S.frame_set(f);D_.append(dict(cam=[list(x) for x in cam.matrix_world],rig=list(rig.location) if SHOT!='E' else [0,0,0],hero=list(hero.matrix_world.translation)))

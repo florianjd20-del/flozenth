@@ -7,7 +7,7 @@ def kam(s):
 ss=lambda t:float(np.clip(t,0,1)**2*(3-2*np.clip(t,0,1)))
 def staerke(shot,f):                        # 0 ruhig .. 1 voller Sturm, mit Boeen
     if shot=='E': return .85
-    if shot in 'VHNA': return .95
+    if shot in 'VHNAG': return .95
     return .05+.95*ss((f-206)/75)
 R=np.random.default_rng(3);NMAX=60000
 U=R.random((NMAX,3));SZ=R.random(NMAX)**2.2;PH=R.random((NMAX,3))*6.28;ORD=R.random(NMAX)
@@ -22,7 +22,7 @@ def zeichne(L,x0,y0,x1,y1,r,al,W,H):        # Striche nach Dicke buendeln
     for i in np.nonzero(ok)[0]:
         t=max(1,int(round(2*r[i])));cv2.line(L,(int(x0[i]*16),int(y0[i]*16)),(int(x1[i]*16),int(y1[i]*16)),float(al[i]),t,cv2.LINE_AA,4)
 def sturm(a,z,shot,f,wach=None):
-    ps=shot in 'PVHNA'
+    ps=shot in 'PVHNAG'
     F_=kam(shot)['frames'];j=min(f,len(F_)-2);tempo=1. if shot!='A' else float(np.clip((F_[j]['cam'][1][3]-F_[j+1]['cam'][1][3])*60/58,.12,1))
     H,W=a.shape[:2];K=kam(shot);D=K['frames'][f];M=np.array(D['cam']);rig=np.array(D['rig']);st=staerke(shot,f);t=f/60
     boe=1+.35*math.sin(t*2.6+1)+.2*math.sin(t*6.1)
@@ -32,20 +32,24 @@ def sturm(a,z,shot,f,wach=None):
     ray=np.stack([dx,dy,-np.ones_like(dx)],-1)@M[:3,:3].T.astype(np.float32);Pw=M[:3,3].astype(np.float32)+ray*dep[...,None]
     if shot=='V':                            # Scheinwerfer-Spiegelung auf der Strasse nicht ausbrennen lassen
         g_=cv2.GaussianBlur(((np.abs(Pw[...,2])<.012+.0006*zz)&(zz<60)).astype(np.float32),(0,0),3)[...,None];l_=a.max(2,keepdims=True);k_=.22;n_=np.where(l_>k_,k_+.17*np.log1p(np.maximum(l_-k_,0)/.9),l_);a=a*(1-g_+g_*n_/np.maximum(l_,1e-4))
+    IN=(np.abs(Pw[...,0])<5.6)&(Pw[...,2]<6.6)&(Pw[...,1]<0) if shot=='G' else None   # Tunnel
+    if shot=='G':                            # Glitzerpunkte der Spiegelungen auf der Strasse glaetten
+        q_=np.ascontiguousarray(cv2.resize(a.astype(np.float32),(W//2,H//2),interpolation=cv2.INTER_AREA));q_=cv2.GaussianBlur(cv2.medianBlur(cv2.medianBlur(q_,5),5),(0,0),1.2);q_=cv2.resize(q_,(W,H),interpolation=cv2.INTER_LINEAR)
+        g_=cv2.GaussianBlur(cv2.erode(((np.abs(Pw[...,2])<.012+.0006*zz)&(zz<75)).astype(np.float32),np.ones((5,5),np.uint8)),(0,0),1.5)[...,None];a=a*(1-g_)+np.minimum(a,q_*1.12+.004)*g_
     # dichter werdendes Schneetreiben in der Ferne
     fc=np.array((.25,.30,.37) if ps else (.45,.53,.64),np.float32);tur=samp(N1,dx*.35+t*.21,dy*.30+t*.10)
-    DD=(85 if ps else 130)/max(st,.02);zd=zz if shot!='A' else zz*np.clip((min(M[1,3],0.)-Pw[...,1])/np.maximum(M[1,3]-Pw[...,1],.1),0,1);fg=(1-np.exp(-np.maximum(zd-(3 if shot!='H' else 7),0)/DD*(.55+.9*tur)))*(.85 if ps else .45)*min(1,st*1.5);a=a*(1-fg[...,None])+fc*fg[...,None]
+    DD=(85 if ps else 130)/max(st,.02);zd=zz if shot!='A' else zz*np.clip((min(M[1,3],0.)-Pw[...,1])/np.maximum(M[1,3]-Pw[...,1],.1),0,1);zd=np.where(IN,zz*np.clip(max(M[1,3],0)/np.maximum(M[1,3]-Pw[...,1],.1),0,1),zz) if shot=='G' else zd;fg=(1-np.exp(-np.maximum(zd-(3 if shot!='H' else 7),0)/DD*(.55+.9*tur)))*(.85 if ps else .45)*min(1,st*1.5);a=a*(1-fg[...,None])+fc*fg[...,None]
     # Schneeschlangen ueber der Strasse
     if st>.06:
-        gr=(np.abs(Pw[...,2])<.012+.0006*zz)&(np.abs(Pw[...,0])<5.2)&(zz<160)&((Pw[...,1]<-1)|(shot!='A'))
+        gr=(np.abs(Pw[...,2])<.012+.0006*zz)&(np.abs(Pw[...,0])<5.2)&(zz<160)&((Pw[...,1]<-1)|(shot!='A'))&((Pw[...,1]>-24)|(shot!='G'))
         gr=cv2.morphologyEx(gr.astype(np.uint8),cv2.MORPH_CLOSE,np.ones((5,5),np.uint8))
         w=0
         for b_ in np.linspace(-.27,.27,7)*tempo:       # Bewegungsunschaerfe entlang der Fahrt
             Y=Pw[...,1]+b_;X=Pw[...,0];u=X*.028-t*.13+.10*samp(N2,Y*.006,X*.01);s=samp(N1,u,Y*.0042+t*.03);s2=samp(N2,X*.085-t*.35,Y*.010+.4);w=w+np.clip((s*.62+s2*.38-.47)/.20,0,1)**1.5/7
-        w=cv2.GaussianBlur((w*gr).astype(np.float32),(0,0),2.2 if shot in 'PEA' else 1.2)*cv2.erode(gr.astype(np.float32),np.ones((3,3),np.uint8))*(np.clip((5.2-np.abs(Pw[...,0]))/.9,0,1) if shot!='P' else 1)*np.clip((zz-2.0)/4,0,1)*(np.clip((-1-Pw[...,1])/9,0,1) if shot=='A' else 1)*.62*st;he=D['hero'];hin=np.clip((Pw[...,1]-he[1]-1.5)/.6,0,1)*np.exp(-np.maximum(Pw[...,1]-he[1]-1.5,0)/30);w=w*(1-.75*hin*np.maximum(*[np.clip((.24-np.abs(Pw[...,0]-he[0]-q_*.83))/.10,0,1) for q_ in(-1,1)]));w=w*(1-.92*np.clip((1.22-np.abs(Pw[...,0]-he[0]))/.35,0,1)*np.clip((2.75-np.abs(Pw[...,1]-he[1]))/.6,0,1));a=a*(1-w[...,None])+np.array((.56,.64,.74),np.float32)*w[...,None]
+        w=cv2.GaussianBlur((w*gr).astype(np.float32),(0,0),2.2 if shot in 'PEAG' else 1.2)*cv2.erode(gr.astype(np.float32),np.ones((3,3),np.uint8))*(np.clip((5.2-np.abs(Pw[...,0]))/.9,0,1) if shot!='P' else 1)*np.clip((zz-2.0)/4,0,1)*(np.clip((-1-Pw[...,1])/9,0,1) if shot=='A' else np.clip((Pw[...,1]+24)/28,0,1) if shot=='G' else 1)*.62*st;he=D['hero'];hin=np.clip((Pw[...,1]-he[1]-1.5)/.6,0,1)*np.exp(-np.maximum(Pw[...,1]-he[1]-1.5,0)/30);w=w*(1-.75*hin*np.maximum(*[np.clip((.24-np.abs(Pw[...,0]-he[0]-q_*.83))/.10,0,1) for q_ in(-1,1)]));w=w*(1-.92*np.clip((1.22-np.abs(Pw[...,0]-he[0]))/.35,0,1)*np.clip((2.75-np.abs(Pw[...,1]-he[1]))/.6,0,1));a=a*(1-w[...,None])+np.array((.56,.64,.74),np.float32)*w[...,None]
     # Flocken: Kasten um die Kamera. Seitenwind +x in allen Szenen, Fahrtwind = echtes Tempo (58 m/s), Sinken ~1,5 m/s
     wx=7.0*boe;FW=58.;n=int(NMAX*st);dt=.30/60;org=rig;vel=np.array([wx,FW,-1.6]);weg=np.array([7.0*t-.7*math.cos(t*2.6+1),FW*t,-1.6*t])
-    if shot=='P': lo=np.array([-9,-34,-.2]);hi=np.array([9,7.,9.5])
+    if shot in 'PG': lo=np.array([-9,-34,-.2]);hi=np.array([9,7.,9.5])
     if shot=='V': lo=np.array([-10,-7.5,-.2]);hi=np.array([10,28,9.5])
     if shot=='H': lo=np.array([-11,-32,-.2]);hi=np.array([11,10.5,9.])
     if shot=='N': lo=np.array([-9,-30,-.1]);hi=np.array([9,4.5,8.5])
@@ -59,6 +63,7 @@ def sturm(a,z,shot,f,wach=None):
     ok=(c0[:,2]<-.22)&(c1[:,2]<-.22);
     if ps: ok&=~((np.abs(pos[:n,0]-(-0.0)-0)<.95)&(pos[:n,1]>-2.3)&(pos[:n,1]<2.3)&(pos[:n,2]<1.1))
     if shot=='A': ok&=P0[:,1]<-.6
+    if shot=='G': ok&=P0[:,1]>.8
     if shot=='E': ok&=~((P0[:,1]<.6)&(np.abs(P0[:,0])<6)&(P0[:,2]<7))      # im Tunnel schneit es nicht
     pr=lambda c:(W/2+c[:,0]/-c[:,2]*fo,H/2-c[:,1]/-c[:,2]*fo)
     x0,y0=pr(c0);x1,y1=pr(c1);foc={'V':3.9,'H':9.5,'N':2.7,'A':5.2}.get(shot,4.6) if ps else 22;ap=.0085 if ps else .004
@@ -79,7 +84,7 @@ def sturm(a,z,shot,f,wach=None):
     if ps and st>.1:
         q=np.random.default_rng(77);k=2600;u=q.random((k,4));T_=.60;tau=.11;ag=np.mod(u[:,0]*T_+t,T_);s=np.where(np.arange(k)%2,1,-1);he=np.array(D['hero']);vorn=np.arange(k)%5==0
         br=1-np.exp(-ag/tau);zur=ag-tau*br;gz=.10+(1.2+4.6*u[:,1]**1.5)*tau*br*1.25-.55*np.maximum(ag-.12,0)+.10*np.sin(ag*17+u[:,2]*6.3)*br
-        e=np.stack([s*(.80+.14*u[:,1])+s*(.3+2.2*u[:,2])*tau*br*2+wx*zur+.12*np.sin(ag*13+u[:,3]*6.3)*br,np.where(vorn,-1.0,1.70)+FW*zur+(u[:,3]-.5)*.5*br,np.maximum(gz,.04)],1)+[he[0],he[1],0];c=lage(e,M);d=-c[:,2];o=(d>.7)&((e[:,1]<-1)|(shot!='A'))
+        e=np.stack([s*(.80+.14*u[:,1])+s*(.3+2.2*u[:,2])*tau*br*2+wx*zur+.12*np.sin(ag*13+u[:,3]*6.3)*br,np.where(vorn,-1.0,1.70)+FW*zur+(u[:,3]-.5)*.5*br,np.maximum(gz,.04)],1)+[he[0],he[1],0];c=lage(e,M);d=-c[:,2];o=(d>.7)&((e[:,1]<-1)|(shot!='A'))&((e[:,1]>-22)|(shot!='G'))
         x,y=pr(c);R_=(.05+1.15*ag)*fo/np.maximum(d,.7)*.36;A=(.034 if shot!='N' else .05)*(1-ag/T_)**1.4*np.clip(ag/.03,0,1)*np.where(vorn,.45,1)*np.clip((d-.7)/1.5,0,1)
         G=[(0,1.6),(1.6,2.6),(2.6,4),(4,6.5),(6.5,9),(9,14),(14,300)]
         for g0,g1 in G[::-1]:
