@@ -17,3 +17,5 @@ Fünf neue Einstellungen aus `scene7.py`: `V` Front im Sturm, `N` Hinterrad, `H`
 `laferrari-tunnelausfahrt.blend`: Szene `A`, Texturen eingepackt.
 
 Beim Drop schneidet `edit7.py` direkt vom Blender-Look zum fertigen Film. Mit `WELLE=1` kommt die alte Welle zurück.
+
+Schnee-Physik in `sturm.py`: Fahrtwind = Tempo der Szene (58 m/s), Seitenwind überall aus derselben Richtung, Gischt wird von der Luft gebremst, im Tunnel kein Schneefall. Gilt auch für `edit6.py`.
