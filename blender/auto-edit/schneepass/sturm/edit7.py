@@ -2,7 +2,8 @@
 import cv2,numpy as np,subprocess,sys,os
 from concurrent.futures import ProcessPoolExecutor
 import post4,post6
-W0,W1=200,230                                 # Welle: Bild 200 bis 230
+W0,W1=200,(230 if __import__('os').environ.get('WELLE') else 200)   # ohne WELLE=1: direkter Schnitt beim Drop
+#                                 # Welle: Bild 200 bis 230
 SEG=[('P',0,450),('V',0,175),('N',0,75),('H',13,125),('E',0,75),('T',16,150),('X',0,125),('S',6,75),('F',0,150),('A',0,175)]
 L=[(s,b+i) for s,b,n in SEG for i in range(n)]
 def clay(f):
