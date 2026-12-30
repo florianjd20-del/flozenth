@@ -107,11 +107,11 @@ f=at(12,'sniffed');P(bp(nz(.3),900,3000)*np.linspace(0,1,int(.3*SR))**1.5*.5,f,.
 t=T(1.6);P(fade(sum(np.sin(2*np.pi*hz(m)*t)*(.5+.5*np.sin(2*np.pi*11*t)) for m in(76,)),.2,.4),ls(13),.02)
 b=at(15,'banned');P(whoosh(.4),b-.38,.35);P(boom(.9,50),b,.75);P(thud(),b,.6)
 for w,nn in(('pepper',200),('flowers',260),('dust',150)):
-    w0=at(16,w);P(thud(),w0,.42);P(tink(70),w0,.08);P(pop(nn*2),w0+.24,.36);P(whoosh(.3),w0+.22,.22)
+    w0=at(16,w);P(thud(),w0,.42);P(tink(70),w0,.08);pe=(at(16,'no',nn+1) if nn<2 else ls(17))-.3;P(pop(nn*2),pe+.04,.36);P(whoosh(.3),pe+.02,.22)
 s0=at(17,'so')-.3;P(rumble(at(17,'forever')-s0+.1),s0,.42);P(boom(1.3,38),at(17,'forever')+.05,.6)
 q=at(18,'pointed');P(whoosh(.3),q-.14,.35);P(brass(40,.5),q+.1,.16);k=at(18,'lock');P(whoosh(.32),k-.32,.3);P(clang(),k,.42);P(thud(),k,.5)
 q=at(19,'mistake');P(boom(1.2,36),q,.38)
-[P(thud(),ls(20)+j*.16,.14) for j in range(int((at(20,'hugged')-ls(20))/.16))];h=at(20,'hugged');P(whoosh(.35),h-.2,.3);P(clang(),h+.36,.2,.4);P(boing(240),h+.12,.2);P(tink(84),h+.2,.13);P(tink(88),h+.28,.13)
+[P(thud(),ls(20)+j*.16,.14) for j in range(int((at(20,'hugged')-ls(20))/.16))];h=at(20,'hugged');P(whoosh(.35),h-.2,.3);P(clang(),h+.5,.2,.4);P(boing(240),h+.12,.2);P(tink(84),h+.2,.13);P(tink(88),h+.28,.13)
 for w,g in(('twitched',.12),('once',.2),('twice',.26)):q=at(21,w);P(slide(650,1100,.09),q,g*.6);P(slide(1000,700,.09),q+.1,g*.5)
 q=le(21);P(bp(nz(.62),400,1700)*np.linspace(0,1,int(.62*SR))**2,q,.35)
 a=at(22,'achoo');P(sneeze(.75,.85,1)[int(.34*SR):],a+.02);P(boom(2.0,34),a+.05,1.0);P(whoosh(1.0,150,3200),a+.02,.7);P(crowd(1.0,1.2),a+.25,.17);P(rumble(1.0),a+.1,.4)
